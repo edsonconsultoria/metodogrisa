@@ -1,0 +1,8 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /aluno/
+    # Arquivos estáticos públicos (imagens, favicon, robots)
+    RewriteRule ^(img/.+|favicon\.ico|robots\.txt)$ public/$1 [L]
+    # Todo o resto passa pelo Laravel (nunca expõe .env, vendor, storage etc.)
+    RewriteRule ^(?!public/) index.php [L]
+</IfModule>
