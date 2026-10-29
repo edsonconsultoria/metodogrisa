@@ -16,7 +16,7 @@
             </div>
         </div>
         <div class="overflow-hidden rounded-3xl border border-gold-500/30 shadow-2xl shadow-black/40">
-            <img src="{{ asset('img/site/banner.jpg') }}" alt="Curso de Formação em Parapsicologia Clínica e Hipnoterapia – Método Grisa 2026, 100% online" class="w-full">
+            <img src="{{ asset('img/site/banner-alto.jpg') }}" alt="Curso de Formação em Parapsicologia Clínica e Hipnoterapia – Método Grisa 2026, 100% online" class="w-full">
         </div>
     </div>
 </section>
