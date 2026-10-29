@@ -1,0 +1,26 @@
+{
+ "como-comprar": {
+  "titulo": "Como comprar",
+  "texto": "Para comprar em nossa loja é muito fácil:\n1) Basta navegar entre as diversas páginas de produtos ( categorias, novidades, ofertas, destaques) e clicar sobre o icone Comprar. Ou clique em Ver Detalhes para maiores informações sobre o produto. Após isso o produto será inserido em seu carrinho de compras\n2) Continue navegando em nosso site até escolher todos os produtos que você deseja adquirir. Agora basta clicar no link a direita Finalizar que você estará concluindo sua compra.\n3) Agora entre com o seu email e senha. Caso não for cadastrado, cadastre-se rapidamente clicando no link de Cadastro.\n4) Feito isso, escolha a forma de envio do produto. Trabalhamos com envio via Correio. Você pode optar por sedex ou encomenda simples, sendo que o sedex é mais caro só que muito mais ágil logo, recomendamos escolher Sedex.\n5) Agora basta escolher a forma de pagamento.\n6) Demais instruções serão enviadas via email para você após a finalização de sua venda."
+ },
+ "seguranca": {
+  "titulo": "Segurança",
+  "texto": "Com relação aos seus dados pessoais de endereçamento, pagamento e conteúdo do pedido, você pode estar certo de que não serão utilizados para outros fins que não o de processamento dos pedidos realizados, não sendo portanto divulgados em hipótese alguma.\nCom relação à segurança no tráfego de dados, toda transação que envolver pagamento, seja por cartão de crédito ou não, estará encriptada com a tecnologia SSL (Secure Socket Layer). Isso significa que só nossa empresa terá acesso a estes dados."
+ },
+ "envio": {
+  "titulo": "Envio",
+  "texto": "Todos os produtos serão enviados de acordo com a forma escolhida pelo cliente, em até 2 dias úteis da confirmação do pagamento. O prazo para a entrega varia de acordo com a forma de envio escolhida e não é de nossa responsabilidade, ,já que a entrega fica a cargo dos Correios.\nVocê será informado do código para rastrear sua encomenda através do site dos correios assim que ela for postada."
+ },
+ "pagamento": {
+  "titulo": "Pagamento",
+  "texto": "Trabalhamos com diversas formas de pagamento.\nAssim que finalizar sua compra, você poderá escolher qual a forma que mais lhe agrada. Demais instruções serão passadas após a escolha da forma de pagamento."
+ },
+ "tempo-de-garantia": {
+  "titulo": "Tempo de garantia",
+  "texto": "Todas as garantias são dadas pelos fabricantes, e variam de produto para produto. Elas serão informadas nas páginas de cada produto. Caso tenha alguma dúvida, entre em contato conosco.\nPara devoluções, os produtos deverão ser remetidos em suas embalagens originais e caso for constatado mal uso, o custo será por parte do comprador."
+ },
+ "trocas-e-devolucoes": {
+  "titulo": "Trocas e devoluções",
+  "texto": "Solicitação de troca ou devolução\nToda solicitação de troca ou devolução deve ser comunicada à Central de Atendimento para instruções detalhadas sobre o processo. No rodapé do site ou na página de Fale Conosco possui os dados de contato com a nossa central de atendimento.\nCondições para Troca, Devolução ou Arrependimento da compra\nO prazo máximo é de 7 dias após o recebimento do produto.\nA mercadoria deverá retornar nas mesmas condições em que foi entregue, ou seja: lacres intactos do fabricante e na embalagem original e com todos acessórios que acompanham o produto. É importante ressaltar que a caixa do produto também deve estar em perfeitas condições, isto é, a embalagem não pode ter sido danificada ou violada.\nEsclarece-se que o produto NÃO PODE TER SIDO USADO.\nEnvio para Troca , Devolução ou Arrependimento da compra\nO custo de frete para o retorno da mercadoria será de responsabilidade da loja virtual, não tendo custo adicional ao consumidor.\nSendo necessário que o consumidor solicite a troca, devolução ou direito de arrependimento no prazo máximo de 7 dias após o recebimento da mercadoria.\nO fluxo de envio será explicado por nossa equipe de atendimento, onde irá depender da quantidade e tamanho do produto que será retornado.\nAtenção! Ao chegar o produto será analisado sua condição e caso seja constatado uso do produto, poderá ser recusado a troca ou devolução, sendo retornado o produto.\nDevolução do valor para Cartão\nApós o recebimento do produto em nosso Centro de Distribuição e aprovação da devolução ou troca mediante análise dos itens, enviaremos a solicitação de estorno para a administradora do cartão de crédito que esta por sua vez tem o prazo para processar a requisição de acordo com a política de cada administradora de cartão de crédito.\nPoderá ocorrer do valor estornado ser devolvido em faturas futuras, sendo política da administradora de cartão.\nDevolução do valor Boleto, Pix ou Transferência\nA restituição do valor será processada após a aprovação da devolução mediante análise dos itens em nosso Centro de Distribuição e será realizada através de reembolso em uma conta corrente ou poupança.\nNo momento da solicitação da troca ou devolução deverá ser informado os dados bancários."
+ }
+}
