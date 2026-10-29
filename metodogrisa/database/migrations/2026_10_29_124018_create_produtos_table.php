@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('produtos', function (Blueprint $table) {
+        Schema::create('site_produtos', function (Blueprint $table) {
             $table->id();
             $table->string('categoria', 30)->index();
             $table->string('slug')->unique();
@@ -22,6 +22,7 @@ return new class extends Migration
             $table->text('descricao')->nullable();
             $table->boolean('destaque')->default(false);
             $table->boolean('ativo')->default(true);
+            $table->integer('estoque')->nullable();
             $table->timestamps();
         });
     }

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['categoria', 'slug', 'nome', 'sku', 'preco', 'imagem', 'descricao', 'destaque', 'ativo'])]
 class Produto extends Model
 {
+    protected $table = 'site_produtos';
+
     protected $casts = ['preco' => 'decimal:2', 'destaque' => 'boolean', 'ativo' => 'boolean'];
 
     public function getRouteKeyName(): string

@@ -1,0 +1,1 @@
+<form method="POST" action="{{ route('pessoas.acesso', $id) }}" onsubmit="return confirm('Gerar uma nova senha e enviar por e-mail para esta pessoa?')">@csrf<button class="rounded-full border border-navy px-5 py-2 text-sm font-semibold text-navy">Enviar acesso por e-mail</button></form>

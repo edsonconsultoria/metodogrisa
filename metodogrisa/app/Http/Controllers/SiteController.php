@@ -12,7 +12,7 @@ class SiteController extends Controller
 {
     public function home(): View
     {
-        return view('site.home', ['destaques' => Produto::where('destaque', true)->get()]);
+        return view('site.home', ['destaques' => Produto::where('ativo', true)->where('destaque', true)->get()]);
     }
 
     public function sobre(): View

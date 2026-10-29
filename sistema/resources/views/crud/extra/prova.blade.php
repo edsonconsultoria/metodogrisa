@@ -1,0 +1,20 @@
+<section class="rounded-2xl border border-slate-200 bg-white p-5" x-data="{ aberto: false }">
+    <div class="flex items-center justify-between"><h2 class="font-semibold text-navy">Questões ({{ $x['questoes']->count() }})</h2><button type="button" @click="aberto = !aberto" class="text-sm font-semibold text-gold-700">+ Adicionar</button></div>
+    <form x-show="aberto" x-cloak method="POST" action="{{ route('provas.questao', $l->id) }}" class="mt-3 space-y-2 rounded-xl bg-slate-50 p-3" x-data="{ itens: [], texto: '', lista: [] }">@csrf
+        <input x-model="texto" @input.debounce.300ms="fetch(@js(url('/m/questoes/opcoes')) + '?q=' + encodeURIComponent(texto)).then(r => r.json()).then(d => itens = d)" placeholder="Buscar questão pelo enunciado ou número…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <ul class="max-h-40 overflow-auto text-sm"><template x-for="i in itens" :key="i.id"><li><button type="button" @click="if (!lista.find(x => x.id == i.id)) lista.push(i)" class="w-full rounded px-2 py-1 text-left hover:bg-white" x-text="i.texto"></button></li></template></ul>
+        <template x-for="p in lista" :key="p.id"><div class="flex justify-between rounded bg-white px-2 py-1 text-xs"><input type="hidden" name="questoes[]" :value="p.id"><span x-text="p.texto"></span><button type="button" @click="lista = lista.filter(x => x.id != p.id)" class="text-red-500">×</button></div></template>
+        <button x-show="lista.length" class="rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-white">Adicionar à prova</button>
+    </form>
+    <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm">@forelse ($x['questoes'] as $q)<li class="pl-1"><a href="{{ route('modulo.show', ['questoes', $q->id]) }}" class="hover:underline">{{ \Illuminate\Support\Str::limit(strip_tags($q->enunciado), 70) }}</a>
+        <form method="POST" action="{{ route('modulo.destroy', ['provas_questoes', $q->vinculo]) }}" class="inline" onsubmit="return confirm('Remover a questão da prova?')">@csrf @method('DELETE')<button class="ml-1 text-xs text-red-500">×</button></form></li>@empty<li class="list-none text-slate-400">Sem questões.</li>@endforelse</ol>
+</section>
+<section class="rounded-2xl border border-slate-200 bg-white p-5">
+    <div class="flex items-center justify-between"><h2 class="font-semibold text-navy">Alunos ({{ $x['alunos']->count() }})</h2>
+        <form method="POST" action="{{ route('provas.alunos', $l->id) }}">@csrf<button class="text-sm font-semibold text-gold-700" onclick="return confirm('Vincular os {{ $x['turma_alunos'] }} alunos da turma a esta prova?')">+ Alunos da turma</button></form></div>
+    @if ($x['media'] !== null)<p class="mt-1 text-xs text-slate-500">Média das notas: <strong>{{ number_format($x['media'], 2, ',', '') }}</strong></p>@endif
+    <ul class="mt-2 divide-y divide-slate-100 text-sm">@forelse ($x['alunos'] as $a)<li class="flex items-center justify-between gap-2 py-1.5"><span class="truncate">{{ $a->nome }}</span><span class="flex flex-none items-center gap-2 text-xs"><span class="{{ $a->concluida ? 'text-emerald-700' : 'text-slate-400' }}">{{ $a->concluida ? number_format($a->nota, 2, ',', '') : 'pendente' }}</span>
+        <form method="POST" action="{{ route('provas.autorizar', $a->id) }}">@csrf<button class="{{ $a->autorizacao_especial ? 'text-gold-700' : 'text-slate-300' }}" title="Autorização especial (fora do horário)">★</button></form>
+        <form method="POST" action="{{ route('provas.reabrir', $a->id) }}" onsubmit="return confirm('Reabrir a prova para este aluno? A nota e as respostas serão apagadas.')">@csrf<button class="text-slate-400 hover:text-red-500" title="Reabrir prova">↺</button></form></span></li>@empty<li class="py-2 text-slate-400">Nenhum aluno vinculado.</li>@endforelse</ul>
+    <a href="{{ route('provas.relatorio', $l->id) }}" class="mt-3 inline-block rounded-full border border-navy px-4 py-1.5 text-xs font-semibold text-navy">Relatório de notas (PDF)</a>
+</section>

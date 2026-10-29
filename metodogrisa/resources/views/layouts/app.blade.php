@@ -86,6 +86,9 @@
 @if (session('status'))
     <div class="bg-emerald-600 px-4 py-3 text-center text-sm text-white">{{ session('status') }}</div>
 @endif
+@if ($errors->has('estoque'))
+    <div class="bg-red-600 px-4 py-3 text-center text-sm text-white">{{ $errors->first('estoque') }}</div>
+@endif
 
 <main>@yield('content')</main>
 

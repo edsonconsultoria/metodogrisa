@@ -1,0 +1,7 @@
+<section class="rounded-2xl border border-slate-200 bg-white p-5">
+    <div class="flex items-center justify-between"><h2 class="font-semibold text-navy">Variáveis</h2><a href="{{ route('modulo.create', ['documentos_modelos_variaveis', 'modelo_id' => $l->id, 'voltar' => url()->current()]) }}" class="text-sm font-semibold text-gold-700">+ Nova</a></div>
+    <ul class="mt-2 divide-y divide-slate-100 text-sm">@forelse ($x['variaveis'] as $v)<li class="flex justify-between gap-2 py-1.5"><a href="{{ route('modulo.edit', ['documentos_modelos_variaveis', $v->id, 'voltar' => url()->current()]) }}" class="font-mono text-xs text-navy hover:underline">&#123;&#123;{{ $v->variavel }}&#125;&#125;</a><span class="truncate text-xs text-slate-400">{{ $v->origem }}: {{ $v->valor }}</span></li>@empty<li class="text-slate-400">Nenhuma variável cadastrada.</li>@endforelse</ul>
+    <a href="{{ route('docs.gerar', ['modelo' => $l->id]) }}" class="mt-3 inline-block rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-white">Gerar documento deste modelo</a>
+</section>
+<section class="rounded-2xl border border-slate-200 bg-white p-5"><h2 class="font-semibold text-navy">Últimos gerados</h2>
+    <ul class="mt-2 text-sm">@forelse ($x['gerados'] as $g)<li class="py-1"><a href="{{ route('docs.baixar', $g->id) }}" class="underline">{{ $g->titulo }}</a> <span class="text-xs text-slate-400">{{ date('d/m/Y', strtotime($g->created_at)) }}</span></li>@empty<li class="text-slate-400">Nenhum.</li>@endforelse</ul></section>

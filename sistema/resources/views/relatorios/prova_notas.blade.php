@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:DejaVu Sans,sans-serif;font-size:12px;color:#1D1D36}h1{font-size:18px;color:#001D44}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left}th{background:#001D44;color:#F5D536}.r{text-align:right}</style></head><body>
+<h1>Notas — {{ $p->tipo }}</h1><p>Turma: <strong>{{ $p->turma }}</strong> · Data: {{ date('d/m/Y', strtotime($p->data)) }} · {{ substr($p->inicio, 0, 5) }} às {{ substr($p->termino, 0, 5) }}</p>
+<table><tr><th>#</th><th>Aluno</th><th>Situação</th><th class="r">Nota</th></tr>
+@foreach ($alunos as $i => $a)<tr><td>{{ $i + 1 }}</td><td>{{ $a->nome }}</td><td>{{ $a->concluida ? 'Concluída' : 'Pendente' }}</td><td class="r">{{ $a->concluida ? number_format($a->nota, 2, ',', '.') : '—' }}</td></tr>@endforeach</table>
+<p>Média da turma: <strong>{{ $alunos->where('concluida', 1)->count() ? number_format($alunos->where('concluida', 1)->avg('nota'), 2, ',', '.') : '—' }}</strong> · Emitido em {{ date('d/m/Y H:i') }}</p></body></html>

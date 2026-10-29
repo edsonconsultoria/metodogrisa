@@ -14,7 +14,7 @@ class CarrinhoController extends Controller
     private function itens(): array
     {
         $cart = session('carrinho', []);
-        $produtos = Produto::whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $produtos = Produto::where('ativo', true)->whereIn('id', array_keys($cart))->get()->keyBy('id');
         $itens = [];
         foreach ($cart as $id => $qtd) {
             if ($p = $produtos->get($id)) {
@@ -39,9 +39,14 @@ class CarrinhoController extends Controller
 
     public function adicionar(Request $request, Produto $produto): RedirectResponse
     {
+        abort_unless($produto->ativo, 404);
+        if ($produto->estoque !== null && $produto->estoque <= 0) {
+            return back()->withErrors(['estoque' => '"'.$produto->nome_formatado.'" está esgotado no momento.']);
+        }
         $qtd = max(1, min(20, (int) $request->input('qtd', 1)));
         $cart = session('carrinho', []);
-        $cart[$produto->id] = min(20, ($cart[$produto->id] ?? 0) + $qtd);
+        $max = $produto->estoque === null ? 20 : min(20, $produto->estoque);
+        $cart[$produto->id] = min($max, ($cart[$produto->id] ?? 0) + $qtd);
         session(['carrinho' => $cart]);
 
         return redirect()->route('carrinho.index')->with('status', '"'.$produto->nome_formatado.'" foi adicionado ao carrinho.');
@@ -97,6 +102,16 @@ class CarrinhoController extends Controller
         }
 
         $pedido = DB::transaction(function () use ($dados, $itens) {
+            // confere e baixa o estoque (quando controlado) dentro da transação
+            foreach ($itens as $i) {
+                $p = Produto::lockForUpdate()->find($i['produto']->id);
+                if ($p->estoque !== null) {
+                    if ($p->estoque < $i['qtd']) {
+                        throw \Illuminate\Validation\ValidationException::withMessages(['estoque' => '"'.$p->nome_formatado.'" não tem estoque suficiente (restam '.max(0, $p->estoque).').']);
+                    }
+                    $p->decrement('estoque', $i['qtd']);
+                }
+            }
             $pedido = Pedido::create($dados + ['total' => $this->total($itens)]);
             foreach ($itens as $i) {
                 $pedido->itens()->create([

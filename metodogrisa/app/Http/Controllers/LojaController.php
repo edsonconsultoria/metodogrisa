@@ -16,9 +16,9 @@ class LojaController extends Controller
     public function index(): View
     {
         return view('loja.index', [
-            'destaques' => Produto::where('destaque', true)->get(),
+            'destaques' => Produto::where('ativo', true)->where('destaque', true)->get(),
             'categorias' => self::CATEGORIAS,
-            'totais' => Produto::selectRaw('categoria, count(*) as n')->groupBy('categoria')->pluck('n', 'categoria'),
+            'totais' => Produto::where('ativo', true)->selectRaw('categoria, count(*) as n')->groupBy('categoria')->pluck('n', 'categoria'),
         ]);
     }
 
@@ -46,9 +46,10 @@ class LojaController extends Controller
 
     public function show(Produto $produto): View
     {
+        abort_unless($produto->ativo, 404);
         return view('loja.produto', [
             'produto' => $produto,
-            'relacionados' => Produto::where('categoria', $produto->categoria)->whereKeyNot($produto->id)->inRandomOrder()->limit(4)->get(),
+            'relacionados' => Produto::where('ativo', true)->where('categoria', $produto->categoria)->whereKeyNot($produto->id)->inRandomOrder()->limit(4)->get(),
         ]);
     }
 

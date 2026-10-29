@@ -11,13 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('contatos', function (Blueprint $table) {
+        Schema::create('site_contatos', function (Blueprint $table) {
             $table->id();
             $table->string('tipo', 20)->default('contato');
             $table->string('nome');
             $table->string('email');
             $table->string('telefone', 30)->nullable();
             $table->text('mensagem')->nullable();
+            $table->string('status', 20)->default('novo')->index();
             $table->timestamps();
         });
     }

@@ -8,4 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['tipo', 'nome', 'email', 'telefone', 'mensagem'])]
 class Contato extends Model
 {
+    protected $table = 'site_contatos';
+
 }

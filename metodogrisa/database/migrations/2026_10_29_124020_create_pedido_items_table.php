@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pedido_items', function (Blueprint $table) {
+        Schema::create('site_pedido_itens', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pedido_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('produto_id')->constrained();
+            $table->unsignedBigInteger('pedido_id')->index();
+            $table->unsignedBigInteger('produto_id')->index();
             $table->string('nome');
             $table->decimal('preco', 10, 2);
             $table->unsignedSmallInteger('quantidade');

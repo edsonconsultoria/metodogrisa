@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pedidos', function (Blueprint $table) {
+        Schema::create('site_pedidos', function (Blueprint $table) {
             $table->id();
             $table->string('nome');
             $table->string('email');
@@ -22,8 +22,11 @@ return new class extends Migration
             $table->string('uf', 2);
             $table->string('forma_pagamento', 20)->default('pix');
             $table->decimal('total', 10, 2);
-            $table->string('status', 20)->default('novo');
+            $table->decimal('frete', 10, 2)->default(0);
+            $table->string('status', 20)->default('novo')->index();
+            $table->string('rastreio', 60)->nullable();
             $table->text('observacoes')->nullable();
+            $table->text('observacoes_internas')->nullable();
             $table->timestamps();
         });
     }

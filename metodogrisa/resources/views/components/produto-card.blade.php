@@ -12,7 +12,11 @@
         <p class="mb-4 text-xs text-slate-500">ou 12x de R$ {{ $p->parcela }}</p>
         <form method="POST" action="{{ route('carrinho.adicionar', $p) }}" class="mt-auto">
             @csrf
-            <button class="w-full rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-500 hover:text-navy-900">Comprar</button>
+            @if ($p->estoque !== null && $p->estoque <= 0)
+                <span class="block w-full rounded-full bg-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-500">Esgotado</span>
+            @else
+                <button class="w-full rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-500 hover:text-navy-900">Comprar</button>
+            @endif
         </form>
     </div>
 </article>
