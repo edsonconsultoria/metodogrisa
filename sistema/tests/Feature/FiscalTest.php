@@ -161,4 +161,13 @@ class FiscalTest extends TestCase
         $this->como()->get('/fiscal/nova?copiar=1')->assertOk()->assertSee('TATIANE')->assertSee('Consulta especial')->assertSee('200,00')->assertSee(date('Y-m-d'));
         $this->como()->get('/fiscal')->assertSee('Copiar');
     }
+
+    public function test_serie_fora_da_faixa_da_api_e_recusada_na_configuracao(): void
+    {
+        $dados = (array) Nfse::config();
+        unset($dados['certificado'], $dados['certificado_senha'], $dados['id']);
+        $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '70000']))->assertSessionHasErrors('serie');
+        $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '1', 'proximo_numero' => 1]))->assertSessionHasNoErrors();
+        $this->assertSame('00001', DB::table('nf_config')->value('serie'));
+    }
 }

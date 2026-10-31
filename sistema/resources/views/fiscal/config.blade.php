@@ -49,7 +49,7 @@
             <label>Tributos aprox. estaduais (%)<input name="p_trib_est" value="{{ $c->p_trib_est }}" class="{{ $campo }}"></label>
             <label>Tributos aprox. municipais (%)<input name="p_trib_mun" value="{{ $c->p_trib_mun }}" class="{{ $campo }}"></label>
         </div>
-        <p class="mt-3 text-xs text-slate-500">Atenção: a série/numeração deve continuar a sequência já usada no Emissor Web do portal nacional (a última DPS foi a nº 42, série 70000), senão o Sefin recusa por duplicidade. Teste sempre em <strong>homologação</strong> antes de usar produção.</p>
+        <p class="mt-3 text-xs text-slate-500">Série: para emissão por sistema próprio (API) o Sefin Nacional só aceita séries de <strong>1 a 49999</strong>; a série 70000 é do Emissor Web do portal (erro E0010). Use, por exemplo, série <strong>1</strong> com próximo nº <strong>1</strong> — a numeração é separada da do portal. Teste sempre em <strong>homologação</strong> antes de usar produção.</p>
     </section>
     <button class="rounded-full bg-gold-grad px-8 py-3 font-semibold text-navy-900">Salvar configuração</button>
 </form>

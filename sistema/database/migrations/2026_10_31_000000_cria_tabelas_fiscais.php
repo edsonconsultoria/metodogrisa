@@ -29,7 +29,7 @@ return new class extends Migration
                 $t->unsignedTinyInteger('op_simp_nac')->default(3);      // 1 não optante · 2 MEI · 3 ME/EPP
                 $t->unsignedTinyInteger('reg_ap_trib_sn')->default(1);   // 1 federais e municipal pelo Simples
                 $t->unsignedTinyInteger('reg_esp_trib')->default(0);
-                $t->string('serie', 5)->default('70000');
+                $t->string('serie', 5)->default('00001');
                 $t->unsignedBigInteger('proximo_numero')->default(1);
                 $t->unsignedTinyInteger('ambiente')->default(2);         // 2 homologação até o certificado ser validado
                 $t->string('c_trib_nac', 6)->default('041501');
@@ -47,7 +47,7 @@ return new class extends Migration
             DB::table('nf_config')->insert([
                 'cnpj' => '44450776000189', 'razao_social' => 'INSTITUTO CESAR ANTONIO GRISA DE PARAPSICOLOGIA EM TREINAMENTO E DESENVOLVIMENTO PROFISSIONAL LTDA',
                 'inscricao_municipal' => '5985390', 'cep' => '88015400', 'logradouro' => 'RUA VITOR KONDER', 'numero' => '125', 'bairro' => 'CENTRO',
-                'fone' => '4899601200', 'email' => 'METODOGRISA@GMAIL.COM', 'proximo_numero' => 43, 'p_trib_fed' => 13.45, 'p_trib_mun' => 2.78,
+                'fone' => '4899601200', 'email' => 'METODOGRISA@GMAIL.COM', 'p_trib_fed' => 13.45, 'p_trib_mun' => 2.78,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
