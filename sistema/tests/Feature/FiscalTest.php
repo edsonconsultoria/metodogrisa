@@ -167,7 +167,7 @@ class FiscalTest extends TestCase
         $dados = (array) Nfse::config();
         unset($dados['certificado'], $dados['certificado_senha'], $dados['id']);
         $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '70000']))->assertSessionHasErrors('serie');
-        $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '1', 'proximo_numero' => 1]))->assertSessionHasNoErrors();
+        $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '00001', 'proximo_numero' => 1]))->assertSessionHasNoErrors();
         $this->assertSame('00001', DB::table('nf_config')->value('serie'));
     }
 

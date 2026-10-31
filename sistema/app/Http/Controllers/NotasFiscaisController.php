@@ -245,7 +245,7 @@ class NotasFiscaisController extends Controller
             'cod_municipio' => ['required', 'digits:7'], 'municipio' => ['required', 'string', 'max:80'], 'uf' => ['required', 'size:2'], 'cep' => ['nullable', 'string', 'max:12'],
             'logradouro' => ['nullable', 'string', 'max:255'], 'numero' => ['nullable', 'string', 'max:20'], 'complemento' => ['nullable', 'string', 'max:80'], 'bairro' => ['nullable', 'string', 'max:80'],
             'fone' => ['nullable', 'string', 'max:20'], 'email' => ['nullable', 'email', 'max:255'], 'op_simp_nac' => ['required', 'in:1,2,3'], 'reg_ap_trib_sn' => ['required', 'in:1,2,3'],
-            'reg_esp_trib' => ['required', 'in:0,1,2,3,4,5,6'], 'serie' => ['required', 'integer', 'between:1,49999'], 'proximo_numero' => ['required', 'integer', 'min:1'], 'ambiente' => ['required', 'in:1,2'],
+            'reg_esp_trib' => ['required', 'in:0,1,2,3,4,5,6'], 'serie' => ['required', 'regex:/^\d{1,5}$/', fn ($a, $v, $fail) => ((int) $v >= 1 && (int) $v <= 49999) ?: $fail('A série deve estar entre 1 e 49999 (faixa da API).')], 'proximo_numero' => ['required', 'integer', 'min:1'], 'ambiente' => ['required', 'in:1,2'],
             'c_trib_nac' => ['required', 'digits:6'], 'descricao_padrao' => ['required', 'string', 'max:255'],
             'p_trib_fed' => ['nullable', 'numeric', 'between:0,100'], 'p_trib_est' => ['nullable', 'numeric', 'between:0,100'], 'p_trib_mun' => ['nullable', 'numeric', 'between:0,100'],
         ]);
