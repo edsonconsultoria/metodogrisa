@@ -92,7 +92,11 @@ class DpsBuilder
         $this->el($mun, 'tribISSQN', '1');   // 1 = operação tributável
         $this->el($mun, 'tpRetISSQN', '1');  // 1 = ISSQN não retido
         $tot = $this->el($trib, 'totTrib');
-        if ($cfg->p_trib_fed > 0 || $cfg->p_trib_est > 0 || $cfg->p_trib_mun > 0) {
+        $soma = (float) $cfg->p_trib_fed + (float) $cfg->p_trib_est + (float) $cfg->p_trib_mun;
+        if ((int) $cfg->op_simp_nac === 3 && $soma > 0) {
+            // ME/EPP optante: o leiaute pede um único percentual aproximado (pTotTribSN), não o detalhamento por esfera
+            $this->el($tot, 'pTotTribSN', number_format($soma, 2, '.', ''));
+        } elseif ($soma > 0) {
             $p = $this->el($tot, 'pTotTrib');
             $this->el($p, 'pTotTribFed', number_format((float) $cfg->p_trib_fed, 2, '.', ''));
             $this->el($p, 'pTotTribEst', number_format((float) $cfg->p_trib_est, 2, '.', ''));
