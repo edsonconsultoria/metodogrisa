@@ -29,6 +29,7 @@
             <a href="{{ route('fiscal.danfse', $n->id) }}" target="_blank" class="block rounded-full bg-gold-grad px-5 py-2 text-center font-semibold text-navy-900">Abrir DANFSe (PDF)</a>
             <a href="{{ route('fiscal.danfse', [$n->id, 'local' => 1]) }}" target="_blank" class="block text-center text-navy underline">DANFSe gerado pelo sistema</a>
         @endif
+        <a href="{{ route('fiscal.create', ['copiar' => $n->id]) }}" class="block rounded-full border border-navy px-5 py-2 text-center font-semibold text-navy">Copiar nota (nova emissão)</a>
         @if ($n->xml_nfse)<a href="{{ route('fiscal.xml', [$n->id, 'tipo' => 'nfse']) }}" class="block text-navy underline">Baixar XML da NFS-e</a>@endif
         <a href="{{ route('fiscal.xml', $n->id) }}" class="block text-navy underline">Baixar XML da DPS (enviado)</a>
         @if ($n->status !== 'cancelada')

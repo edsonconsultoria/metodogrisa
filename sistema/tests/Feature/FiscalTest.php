@@ -147,4 +147,11 @@ class FiscalTest extends TestCase
         $this->assertFalse(Nfse::documentoValido('44450776000180'));
         $this->assertFalse(Nfse::documentoValido('123'));
     }
+
+    public function test_copiar_preenche_o_formulario_com_a_nota_original(): void
+    {
+        DB::table('nf_notas')->insert(['ambiente' => 2, 'serie' => '70000', 'n_dps' => 42, 'status' => 'emitida', 'competencia' => '2026-10-02', 'c_trib_nac' => '041501', 'descricao' => 'Consulta especial', 'valor' => 200, 'tomador_nome' => 'TATIANE', 'tomador_doc' => '05151290975', 'created_at' => now(), 'updated_at' => now()]);
+        $this->como()->get('/fiscal/nova?copiar=1')->assertOk()->assertSee('TATIANE')->assertSee('Consulta especial')->assertSee('200,00')->assertSee(date('Y-m-d'));
+        $this->como()->get('/fiscal')->assertSee('Copiar');
+    }
 }

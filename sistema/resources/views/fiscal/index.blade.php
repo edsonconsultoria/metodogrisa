@@ -27,7 +27,7 @@
         <td class="p-3 font-semibold text-navy">{{ $n->numero_nfse ?: '—' }}</td><td>{{ $n->n_dps }}</td><td>{{ date('d/m/Y', strtotime($n->competencia)) }}</td>
         <td>{{ $n->tomador_nome ?: 'Não identificado' }}<span class="block text-xs text-slate-400">{{ $n->tomador_doc }}</span></td>
         <td class="text-right">{{ $f($n->valor) }}</td><td class="pl-4"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $cor[$n->status] }}">{{ ucfirst($n->status) }}</span>@if ($n->ambiente == 2)<span class="ml-1 text-[10px] uppercase text-amber-600">homolog.</span>@endif</td>
-        <td class="pr-3 text-right"><a href="{{ route('fiscal.show', $n->id) }}" class="font-semibold text-gold-700">Abrir</a></td></tr>
+        <td class="pr-3 text-right"><a href="{{ route('fiscal.show', $n->id) }}" class="font-semibold text-gold-700">Abrir</a> · <a href="{{ route('fiscal.create', ['copiar' => $n->id]) }}" class="font-semibold text-navy">Copiar</a></td></tr>
     @empty<tr><td colspan="7" class="p-6 text-center text-slate-400">Nenhuma nota encontrada.</td></tr>@endforelse</tbody></table>
 </section>
 <div class="mt-4">{{ $notas->links() }}</div>

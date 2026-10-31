@@ -67,7 +67,13 @@ class NotasFiscaisController extends Controller
         }
         $cfg = Nfse::config();
         $v = ['competencia' => date('Y-m-d'), 'c_trib_nac' => $cfg->c_trib_nac, 'descricao' => $cfg->descricao_padrao, 'valor' => ''];
-        if ($r->filled('pessoa') && ($p = DB::table('101_pessoas')->find((int) $r->query('pessoa')))) {
+        if ($r->filled('copiar') && ($o = DB::table('nf_notas')->find((int) $r->query('copiar')))) {
+            // copia tomador, serviço e valor; competência volta a ser hoje
+            foreach (['tomador_pessoa_id', 'pedido_id', 'tomador_doc', 'tomador_nome', 'tomador_email', 'tomador_fone', 'tomador_cep', 'tomador_logradouro', 'tomador_numero', 'tomador_complemento', 'tomador_bairro', 'tomador_cod_municipio', 'c_trib_nac', 'descricao'] as $k) {
+                $v[$k] = $o->$k;
+            }
+            $v['valor'] = number_format($o->valor, 2, ',', '');
+        } elseif ($r->filled('pessoa') && ($p = DB::table('101_pessoas')->find((int) $r->query('pessoa')))) {
             $v += $this->tomadorDePessoa($p);
         } elseif ($r->filled('pedido') && ($p = DB::table('site_pedidos')->find((int) $r->query('pedido')))) {
             $v += ['pedido_id' => $p->id, 'tomador_nome' => $p->nome, 'tomador_email' => $p->email, 'tomador_fone' => $p->telefone, 'tomador_cep' => preg_replace('/\D/', '', $p->cep), 'tomador_logradouro' => $p->endereco];
