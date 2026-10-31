@@ -76,24 +76,43 @@ class NfseClient
     private function resultado(Response $r): array
     {
         $j = $r->json() ?? [];
+        $jOrig = $j;
         $xml = null;
         foreach (['nfseXmlGZipB64', 'eventoXmlGZipB64'] as $k) {
-            if (! empty($j[$k])) {
-                $xml = self::descompactar($j[$k]);
+            if (! empty($jOrig[$k])) {
+                $xml = self::descompactar($jOrig[$k]);
             }
         }
         $msgs = [];
-        foreach (['erro', 'erros', 'mensagens', 'alertas'] as $k) {
-            foreach ((array) ($j[$k] ?? []) as $m) {
-                $msgs[] = is_array($m)
-                    ? trim(($m['codigo'] ?? '').' '.($m['descricao'] ?? $m['mensagem'] ?? '').(! empty($m['complemento']) ? ' — '.$m['complemento'] : ''))
-                    : (string) $m;
+        $j = self::minusculas($j);
+        $coletar = function ($v) use (&$msgs, &$coletar) {
+            foreach ((array) $v as $m) {
+                if (is_array($m) && (isset($m['codigo']) || isset($m['descricao']) || isset($m['mensagem']))) {
+                    $msgs[] = trim(($m['codigo'] ?? '').' '.($m['descricao'] ?? $m['mensagem'] ?? '').(! empty($m['complemento']) ? ' — '.$m['complemento'] : ''));
+                } elseif (is_array($m)) {
+                    $coletar($m);
+                } elseif (is_string($m)) {
+                    $msgs[] = $m;
+                }
             }
+        };
+        foreach (['erro', 'erros', 'mensagens', 'alertas', 'message', 'errors', 'detail', 'title'] as $k) {
+            $coletar($j[$k] ?? []);
         }
         if (! $r->successful() && ! $msgs) {
-            $msgs[] = 'HTTP '.$r->status().' — '.mb_substr(trim(strip_tags($r->body())), 0, 300);
+            $msgs[] = 'HTTP '.$r->status().' — '.(trim($r->body()) !== '' ? mb_substr(trim(strip_tags($r->body())), 0, 600) : 'resposta vazia');
         }
 
-        return ['ok' => $r->successful(), 'http' => $r->status(), 'chave' => $j['chaveAcesso'] ?? null, 'xml' => $xml, 'mensagens' => array_values(array_filter($msgs)), 'raw' => mb_substr($r->body(), 0, 4000)];
+        return ['ok' => $r->successful(), 'http' => $r->status(), 'chave' => $j['chaveacesso'] ?? null, 'xml' => $xml, 'mensagens' => array_values(array_filter($msgs)), 'raw' => mb_substr($r->body(), 0, 4000)];
+    }
+
+    private static function minusculas(array $a): array
+    {
+        $o = [];
+        foreach ($a as $k => $v) {
+            $o[is_string($k) ? strtolower($k) : $k] = is_array($v) ? self::minusculas($v) : $v;
+        }
+
+        return $o;
     }
 }
