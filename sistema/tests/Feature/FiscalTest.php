@@ -62,6 +62,10 @@ class FiscalTest extends TestCase
         $x->registerNamespace('n', DpsBuilder::NS);
         $this->assertSame($id, $x->evaluate('string(//n:infDPS/@Id)'));
         $this->assertSame('44450776000189', $x->evaluate('string(//n:prest/n:CNPJ)'));
+        $this->assertSame(0, (int) $x->evaluate('count(//n:prest/n:IM)')); // homologação não envia IM
+        $cfg->ambiente = 1;
+        [$prod] = (new DpsBuilder)->build($cfg, ['serie' => '70000', 'n_dps' => 42, 'competencia' => '2026-10-02', 'c_trib_nac' => '041501', 'descricao' => 'x', 'valor' => 1], now());
+        $this->assertStringContainsString('<IM>5985390</IM>', $prod);
         $this->assertSame('05151290975', $x->evaluate('string(//n:toma/n:CPF)'));
         $this->assertSame('200.00', $x->evaluate('string(//n:vServ)'));
         $this->assertSame('041501', $x->evaluate('string(//n:cTribNac)'));

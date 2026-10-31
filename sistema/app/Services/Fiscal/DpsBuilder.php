@@ -46,7 +46,10 @@ class DpsBuilder
 
         $prest = $this->el($inf, 'prest');
         $this->el($prest, 'CNPJ', $cfg->cnpj);
-        $this->opc($prest, 'IM', $cfg->inscricao_municipal);
+        // Na homologação o CNC costuma não ter a inscrição municipal e o Sefin rejeita a tag (E0120); só vai em produção
+        if ((int) $cfg->ambiente === 1) {
+            $this->opc($prest, 'IM', $cfg->inscricao_municipal);
+        }
         $this->opc($prest, 'fone', self::digitos($cfg->fone));
         $this->opc($prest, 'email', $cfg->email);
         $reg = $this->el($prest, 'regTrib');
