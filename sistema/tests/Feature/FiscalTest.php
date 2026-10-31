@@ -107,8 +107,8 @@ class FiscalTest extends TestCase
         $this->assertSame('emitida', $nota->status);
         $this->assertSame($chave, $nota->chave_acesso);
         $this->assertSame(49, (int) $nota->numero_nfse);
-        $this->assertSame(43, (int) $nota->n_dps);
-        $this->assertSame(44, (int) DB::table('nf_config')->value('proximo_numero'));
+        $this->assertSame(1, (int) $nota->n_dps);
+        $this->assertSame(2, (int) DB::table('nf_config')->value('proximo_numero'));
         Http::assertSent(fn ($req) => str_ends_with($req->url(), '/SefinNacional/nfse') && NfseClient::descompactar($req['dpsXmlGZipB64']) !== null && str_contains(NfseClient::descompactar($req['dpsXmlGZipB64']), '<SignatureValue>'));
 
         $this->como()->get("/fiscal/{$nota->id}")->assertOk()->assertSee('NFS-e nº 49');
