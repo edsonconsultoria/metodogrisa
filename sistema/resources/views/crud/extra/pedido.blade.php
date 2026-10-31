@@ -14,5 +14,6 @@
         <label class="flex items-center gap-2"><input type="checkbox" name="avisar" value="1"> Avisar o cliente por e-mail</label>
         <button class="rounded-full bg-gold-grad px-5 py-2 font-semibold text-navy-900">Salvar</button>
     </form>
+    @if (auth()->user()->ehAdmin() && \Illuminate\Support\Facades\Schema::hasTable('nf_notas'))<a href="{{ route('fiscal.create', ['pedido' => $l->id]) }}" class="mt-3 block text-sm font-semibold text-navy underline">Emitir NFS-e deste pedido</a>@endif
     <a href="https://wa.me/55{{ preg_replace('/\D/', '', $l->telefone) }}" target="_blank" rel="noopener" class="mt-3 inline-block text-sm text-emerald-700 underline">Chamar no WhatsApp</a>
 </section>

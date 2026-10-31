@@ -6,6 +6,7 @@ use App\Http\Controllers\DocumentosController;
 use App\Http\Controllers\EspeciaisController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\MaillingController;
+use App\Http\Controllers\NotasFiscaisController;
 use App\Http\Controllers\ModuloController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SiteAdminController;
@@ -55,6 +56,22 @@ Route::middleware(['auth', 'perfil'])->group(function () {
         Route::get('/', 'dashboard')->name('fin.dashboard');
         Route::get('/relatorios', 'relatorios')->name('fin.relatorios');
         Route::post('/lancamentos/{id}/baixar', 'baixar')->whereNumber('id')->name('fin.baixar');
+    });
+
+    Route::prefix('fiscal')->controller(NotasFiscaisController::class)->group(function () {
+        Route::get('/', 'index')->name('fiscal.index');
+        Route::get('/nova', 'create')->name('fiscal.create');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('fiscal.store');
+        Route::get('/pessoas', 'pessoas')->name('fiscal.pessoas');
+        Route::get('/configuracao', 'config')->name('fiscal.config');
+        Route::post('/configuracao', 'salvar')->name('fiscal.salvar');
+        Route::post('/configuracao/certificado', 'certificado')->name('fiscal.certificado');
+        Route::post('/configuracao/instalar', 'instalar')->name('fiscal.instalar');
+        Route::get('/{id}', 'show')->whereNumber('id')->name('fiscal.show');
+        Route::get('/{id}/danfse', 'danfse')->whereNumber('id')->name('fiscal.danfse');
+        Route::get('/{id}/xml', 'xml')->whereNumber('id')->name('fiscal.xml');
+        Route::post('/{id}/reconsultar', 'reconsultar')->whereNumber('id')->name('fiscal.reconsultar');
+        Route::post('/{id}/cancelar', 'cancelar')->whereNumber('id')->name('fiscal.cancelar');
     });
 
     Route::prefix('mailling')->controller(MaillingController::class)->group(function () {

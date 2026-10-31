@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Services\Fiscal;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+
+/** Cliente da API REST do Sefin Nacional (TLS mútuo com o certificado A1 do prestador). */
+class NfseClient
+{
+    private array $amb;
+
+    public function __construct(private Certificado $cert, int $ambiente)
+    {
+        $this->amb = config("fiscal.ambientes.$ambiente");
+    }
+
+    /** @return array{ok: bool, http: int, chave: ?string, xml: ?string, mensagens: array, raw: string} */
+    public function emitir(string $dpsAssinado): array
+    {
+        return $this->resultado($this->enviar(fn (PendingRequest $h) => $h->post($this->amb['sefin'].'/nfse', ['dpsXmlGZipB64' => self::compactar($dpsAssinado)])));
+    }
+
+    public function cancelar(string $chave, string $eventoAssinado): array
+    {
+        return $this->resultado($this->enviar(fn (PendingRequest $h) => $h->post($this->amb['sefin']."/nfse/$chave/eventos", ['pedidoRegistroEventoXmlGZipB64' => self::compactar($eventoAssinado)])));
+    }
+
+    public function consultar(string $chave): array
+    {
+        return $this->resultado($this->enviar(fn (PendingRequest $h) => $h->get($this->amb['sefin']."/nfse/$chave")));
+    }
+
+    /** Descobre a chave de acesso a partir do Id da DPS (quando o retorno da emissão se perdeu). */
+    public function chavePorDps(string $idDps): ?string
+    {
+        $r = $this->resultado($this->enviar(fn (PendingRequest $h) => $h->get($this->amb['sefin']."/dps/$idDps")));
+
+        return $r['chave'];
+    }
+
+    /** DANFSe oficial (PDF) gerado pelo ADN, ou null se indisponível. */
+    public function danfse(string $chave): ?string
+    {
+        try {
+            $r = $this->enviar(fn (PendingRequest $h) => $h->withHeaders(['Accept' => 'application/pdf'])->get($this->amb['adn']."/danfse/$chave"));
+        } catch (\Throwable) {
+            return null;
+        }
+        $corpo = $r->body();
+
+        return $r->successful() && str_starts_with($corpo, '%PDF') ? $corpo : null;
+    }
+
+    public static function compactar(string $xml): string
+    {
+        return base64_encode(gzencode($xml, 9));
+    }
+
+    public static function descompactar(string $b64): ?string
+    {
+        $bin = base64_decode($b64, true);
+        $xml = $bin === false ? false : @gzdecode($bin);
+
+        return $xml === false ? null : $xml;
+    }
+
+    private function enviar(callable $req): Response
+    {
+        return $this->cert->comArquivos(fn (string $c, string $k) => $req(
+            Http::withOptions(['cert' => $c, 'ssl_key' => $k, 'verify' => true])->acceptJson()->asJson()->timeout((int) config('fiscal.timeout'))
+        ));
+    }
+
+    private function resultado(Response $r): array
+    {
+        $j = $r->json() ?? [];
+        $xml = null;
+        foreach (['nfseXmlGZipB64', 'eventoXmlGZipB64'] as $k) {
+            if (! empty($j[$k])) {
+                $xml = self::descompactar($j[$k]);
+            }
+        }
+        $msgs = [];
+        foreach (['erro', 'erros', 'mensagens', 'alertas'] as $k) {
+            foreach ((array) ($j[$k] ?? []) as $m) {
+                $msgs[] = is_array($m)
+                    ? trim(($m['codigo'] ?? '').' '.($m['descricao'] ?? $m['mensagem'] ?? '').(! empty($m['complemento']) ? ' — '.$m['complemento'] : ''))
+                    : (string) $m;
+            }
+        }
+        if (! $r->successful() && ! $msgs) {
+            $msgs[] = 'HTTP '.$r->status().' — '.mb_substr(trim(strip_tags($r->body())), 0, 300);
+        }
+
+        return ['ok' => $r->successful(), 'http' => $r->status(), 'chave' => $j['chaveAcesso'] ?? null, 'xml' => $xml, 'mensagens' => array_values(array_filter($msgs)), 'raw' => mb_substr($r->body(), 0, 4000)];
+    }
+}

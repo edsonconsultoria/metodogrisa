@@ -35,6 +35,7 @@
 <main class="lg:pl-64">
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         @if (session('status'))<div class="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('status') }}</div>@endif
+        @if (session('erro'))<div class="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('erro') }}</div>@endif
         @if ($errors->any())<div class="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"><ul class="list-inside list-disc">@foreach (array_slice($errors->all(), 0, 6) as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
         @yield('conteudo')
     </div>

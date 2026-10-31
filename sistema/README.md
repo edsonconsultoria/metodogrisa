@@ -9,6 +9,9 @@ site/loja `metodogrisa`. Publicado em `https://eadmetodogrisa.com.br/sistema`. A
   geração de aulas por etapa, financeiro (dashboard e relatórios), mailling (fila e envio), documentos (.docx/HTML → arquivo/zip),
   relatórios (pendências, aulas por professor, aniversariantes), backup SQL, loja (produtos, pedidos, contatos).
 - **Loja**: tabelas `site_*` criadas pelo botão "Instalar tabelas da loja" (superadmin) no dashboard — aditivo, não altera tabelas existentes.
+- **Notas fiscais (NFS-e Padrão Nacional)**: menu Financeiro → "Notas fiscais" e "Configuração fiscal" (`/fiscal`). Monta a DPS (XML v1.00), assina (XMLDSig, certificado A1 `.pfx` guardado criptografado),
+  envia ao Sefin Nacional por TLS mútuo, guarda chave/XML, gera o DANFSe (oficial do ADN ou PDF local igual ao modelo), reconsulta e cancela. Tabelas `nf_config` e `nf_notas` (migration `2026_10_31_…`,
+  instalada pelo botão da tela de configuração). Código em `app/Services/Fiscal`, `config/fiscal.php`. Sempre testar em **homologação** antes de virar para produção.
 
 ## Desenvolvimento local (SQLite com dados fictícios)
 ```bash
