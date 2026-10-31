@@ -66,6 +66,7 @@ Route::middleware(['auth', 'perfil'])->group(function () {
         Route::get('/configuracao', 'config')->name('fiscal.config');
         Route::post('/configuracao', 'salvar')->name('fiscal.salvar');
         Route::post('/configuracao/certificado', 'certificado')->name('fiscal.certificado');
+        Route::post('/limpar-homologacao', 'limparHomologacao')->name('fiscal.limpar');
         Route::post('/configuracao/instalar', 'instalar')->name('fiscal.instalar');
         Route::get('/{id}', 'show')->whereNumber('id')->name('fiscal.show');
         Route::get('/{id}/danfse', 'danfse')->whereNumber('id')->name('fiscal.danfse');

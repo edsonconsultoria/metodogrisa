@@ -183,4 +183,13 @@ class FiscalTest extends TestCase
         $this->assertStringContainsString('versao="1.01"', $n->xml_dps);
         $this->assertSame('00001', DB::table('nf_config')->value('serie'));
     }
+
+    public function test_apagar_homologacao_preserva_producao_e_exige_superadmin(): void
+    {
+        $base = ['serie' => '00001', 'status' => 'emitida', 'competencia' => '2026-10-02', 'c_trib_nac' => '041501', 'descricao' => 'x', 'valor' => 1, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('nf_notas')->insert([$base + ['ambiente' => 2, 'n_dps' => 1], $base + ['ambiente' => 2, 'n_dps' => 2], $base + ['ambiente' => 1, 'n_dps' => 1]]);
+        $this->como()->post('/fiscal/limpar-homologacao')->assertForbidden(); // admin comum
+        $this->actingAs(Pessoa::where('perfil', 'SUPERADMIN')->firstOrFail())->post('/fiscal/limpar-homologacao')->assertRedirect(route('fiscal.index'));
+        $this->assertSame([1], DB::table('nf_notas')->pluck('ambiente')->map(fn ($a) => (int) $a)->all());
+    }
 }

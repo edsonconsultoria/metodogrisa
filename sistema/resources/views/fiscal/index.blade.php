@@ -31,4 +31,7 @@
     @empty<tr><td colspan="7" class="p-6 text-center text-slate-400">Nenhuma nota encontrada.</td></tr>@endforelse</tbody></table>
 </section>
 <div class="mt-4">{{ $notas->links() }}</div>
+@if (auth()->user()->perfil === 'SUPERADMIN' && \Illuminate\Support\Facades\DB::table('nf_notas')->where('ambiente', 2)->exists())
+<form method="POST" action="{{ route('fiscal.limpar') }}" class="mt-6" onsubmit="return confirm('Apagar TODAS as notas de homologação (teste)? As notas de produção não são afetadas.')">@csrf<button class="rounded-full border border-red-600 px-5 py-2 text-sm font-semibold text-red-700">Apagar notas de homologação (teste)</button></form>
+@endif
 @endsection

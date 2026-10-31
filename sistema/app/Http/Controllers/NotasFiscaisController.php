@@ -221,6 +221,22 @@ class NotasFiscaisController extends Controller
         return back()->with('status', 'NFS-e cancelada.');
     }
 
+    /** Apaga somente as notas de homologação (ambiente 2), que não têm valor fiscal. Notas de produção nunca são tocadas. */
+    public function limparHomologacao(Request $r): RedirectResponse
+    {
+        abort_unless($r->user()->perfil === 'SUPERADMIN', 403, 'Apenas o superadministrador apaga as notas de teste.');
+        $ids = DB::table('nf_notas')->where('ambiente', 2)->pluck('chave_acesso', 'id');
+        DB::table('nf_notas')->where('ambiente', 2)->delete();
+        foreach ($ids as $chave) {
+            if ($chave) {
+                @unlink(storage_path("app/private/fiscal/$chave.pdf"));
+            }
+        }
+        Auditoria::registrar('nf_notas', 'EXCLUSAO', 'Apagou '.count($ids).' nota(s) de homologação');
+
+        return redirect()->route('fiscal.index')->with('status', count($ids).' nota(s) de homologação apagada(s).');
+    }
+
     public function config(Request $r): View
     {
         $this->admin($r);
