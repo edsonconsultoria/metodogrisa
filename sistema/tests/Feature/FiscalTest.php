@@ -65,6 +65,8 @@ class FiscalTest extends TestCase
         $this->assertSame('05151290975', $x->evaluate('string(//n:toma/n:CPF)'));
         $this->assertSame('200.00', $x->evaluate('string(//n:vServ)'));
         $this->assertSame('041501', $x->evaluate('string(//n:cTribNac)'));
+        $this->assertSame('0', $x->evaluate('string(//n:tpEmit/following-sibling::n:finNFSe[1])'));
+        $this->assertSame('cLocEmi', $x->evaluate('name(//n:finNFSe/following-sibling::*[1])'));
         $this->assertSame('Consulta & cia', $x->evaluate('string(//n:xDescServ)'));
         $this->assertSame('16.23', $x->evaluate('string(//n:pTotTribSN)'));
         $this->assertSame(0, (int) $x->evaluate('count(//n:pTotTrib)'));

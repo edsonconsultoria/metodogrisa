@@ -41,6 +41,7 @@ class DpsBuilder
         $this->el($inf, 'nDPS', (string) (int) $n['n_dps']);
         $this->el($inf, 'dCompet', $n['competencia']);
         $this->el($inf, 'tpEmit', '1');
+        $this->el($inf, 'finNFSe', '0'); // finalidade: 0 = NFS-e regular (exigido pelo leiaute atual, antes de cLocEmi)
         $this->el($inf, 'cLocEmi', $cfg->cod_municipio);
 
         $prest = $this->el($inf, 'prest');
