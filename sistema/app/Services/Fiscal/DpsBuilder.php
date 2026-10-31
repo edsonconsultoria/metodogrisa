@@ -41,7 +41,10 @@ class DpsBuilder
         $this->el($inf, 'nDPS', (string) (int) $n['n_dps']);
         $this->el($inf, 'dCompet', $n['competencia']);
         $this->el($inf, 'tpEmit', '1');
-        $this->el($inf, 'finNFSe', '0'); // finalidade: 0 = NFS-e regular (exigido pelo leiaute atual, antes de cLocEmi)
+        // finalidade 0 = NFS-e regular: a homologação exige a tag (E1235), mas o esquema de produção ainda não a aceita
+        if ((int) $cfg->ambiente === 2) {
+            $this->el($inf, 'finNFSe', '0');
+        }
         $this->el($inf, 'cLocEmi', $cfg->cod_municipio);
 
         $prest = $this->el($inf, 'prest');
