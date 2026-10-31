@@ -170,4 +170,17 @@ class FiscalTest extends TestCase
         $this->como()->post('/fiscal/configuracao', array_merge($dados, ['serie' => '1', 'proximo_numero' => 1]))->assertSessionHasNoErrors();
         $this->assertSame('00001', DB::table('nf_config')->value('serie'));
     }
+
+    public function test_serie_invalida_salva_na_configuracao_e_corrigida_na_emissao(): void
+    {
+        $this->instalarCertificado();
+        DB::table('nf_config')->update(['serie' => '70000', 'proximo_numero' => 48]);
+        Http::fake(['*' => Http::response(['erro' => [['codigo' => 'X', 'descricao' => 'y']]], 400)]);
+        $this->como()->post('/fiscal', ['competencia' => date('Y-m-d'), 'c_trib_nac' => '041501', 'descricao' => 'Consulta', 'valor' => '10,00']);
+        $n = DB::table('nf_notas')->first();
+        $this->assertSame('00001', $n->serie);
+        $this->assertSame(1, (int) $n->n_dps);
+        $this->assertStringContainsString('versao="1.01"', $n->xml_dps);
+        $this->assertSame('00001', DB::table('nf_config')->value('serie'));
+    }
 }

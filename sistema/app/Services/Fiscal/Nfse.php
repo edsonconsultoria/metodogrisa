@@ -67,6 +67,13 @@ class Nfse
 
         $id = DB::transaction(function () use ($cfg, $d, $userId, $agora) {
             $c = DB::table('nf_config')->where('id', $cfg->id)->lockForUpdate()->first();
+            // A API só aceita séries 1–49999 (70000 é do Emissor Web do portal, erro E0010): corrige a configuração sozinho
+            if ((int) $c->serie < 1 || (int) $c->serie > 49999) {
+                $maior = (int) DB::table('nf_notas')->where('ambiente', $c->ambiente)->where('serie', '00001')->max('n_dps');
+                DB::table('nf_config')->where('id', $c->id)->update(['serie' => '00001', 'proximo_numero' => $maior + 1]);
+                $c->serie = '00001';
+                $c->proximo_numero = $maior + 1;
+            }
             $n = (int) $c->proximo_numero;
             $d += ['serie' => $c->serie, 'n_dps' => $n, 'ambiente' => $c->ambiente];
             [$xml, $idDps] = (new DpsBuilder)->build($c, $d, $agora);

@@ -5,7 +5,7 @@
  * A autenticação é feita por certificado digital ICP-Brasil (A1, .pfx) enviado na tela "Configuração fiscal".
  */
 return [
-    'versao' => '1.00',
+    'versao' => '1.01', // versão do leiaute da DPS (a NFS-e nº 49 do Emissor Nacional está em 1.01)
     'ver_aplic' => 'MetodoGrisa-1.0',
     // Algoritmo da assinatura XMLDSig (digest e assinatura): sha256 ou sha1.
     'algoritmo' => env('NFSE_ALGORITMO', 'sha256'),
