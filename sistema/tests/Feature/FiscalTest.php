@@ -77,6 +77,7 @@ class FiscalTest extends TestCase
         $c = Certificado::ler($this->pfx(), 'teste123');
         [$xml] = (new DpsBuilder)->build(Nfse::config(), ['serie' => '70000', 'n_dps' => 43, 'competencia' => '2026-10-02', 'c_trib_nac' => '041501', 'descricao' => 'Consulta', 'valor' => 200], now());
         $assinado = XmlSigner::assinar($xml, 'infDPS', $c);
+        $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?><DPS', $assinado);
         $this->assertTrue(XmlSigner::verificar($assinado, 'infDPS', $c->cert));
         $this->assertFalse(XmlSigner::verificar(str_replace('200.00', '900.00', $assinado), 'infDPS', $c->cert));
         $this->assertStringContainsString('<Signature xmlns="http://www.w3.org/2000/09/xmldsig#">', $assinado);

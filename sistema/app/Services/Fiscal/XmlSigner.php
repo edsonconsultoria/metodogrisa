@@ -62,7 +62,8 @@ class XmlSigner
         $ki->appendChild($xd);
         $sig->appendChild($ki);
 
-        return $doc->saveXML($doc->documentElement);
+        // saveXML do elemento raiz omite a declaração; o Sefin exige o encoding UTF-8 explícito (E1229)
+        return '<?xml version="1.0" encoding="UTF-8"?>'.$doc->saveXML($doc->documentElement);
     }
 
     /** Confere digest e assinatura de um XML assinado (usado nos testes e na pré-validação). */
