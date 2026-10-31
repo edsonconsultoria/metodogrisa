@@ -7,7 +7,7 @@
     <h1 class="font-serif text-3xl font-semibold text-navy">Notas fiscais (NFS-e)</h1>
     <div class="flex gap-2"><a href="{{ route('fiscal.config') }}" class="rounded-full border border-navy px-5 py-2 text-sm font-semibold text-navy">Configuração fiscal</a><a href="{{ route('fiscal.create') }}" class="rounded-full bg-gold-grad px-5 py-2 text-sm font-semibold text-navy-900">Emitir nota</a></div>
 </div>
-@if ($cfg->ambiente == 2)<p class="mt-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">Ambiente de <strong>homologação</strong>: as notas emitidas não têm valor fiscal. Mude para produção em Configuração fiscal.</p>@endif
+@if ($cfg->ambiente == 2)<p class="mt-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">Ambiente de <strong>homologação</strong>: as notas emitidas não têm valor fiscal. <form method="POST" action="{{ route('fiscal.producao') }}" class="mt-2" onsubmit="return confirm('Passar para PRODUÇÃO? As próximas notas terão valor fiscal.')">@csrf<button class="rounded-full bg-navy px-5 py-1.5 text-xs font-semibold text-white">Mudar para produção</button></form></p>@endif
 @if (! $cfg->certificado)<p class="mt-3 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-700">Certificado digital A1 ainda não enviado — <a href="{{ route('fiscal.config') }}" class="underline">configure para poder emitir</a>.</p>@endif
 <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="rounded-2xl bg-navy p-5 text-white"><p class="text-xs uppercase opacity-70">Emitido no mês</p><p class="mt-2 font-serif text-3xl font-bold text-gold-500">{{ $f($totais['mes']) }}</p></div>

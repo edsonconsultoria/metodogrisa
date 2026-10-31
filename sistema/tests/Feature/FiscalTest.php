@@ -192,4 +192,13 @@ class FiscalTest extends TestCase
         $this->actingAs(Pessoa::where('perfil', 'SUPERADMIN')->firstOrFail())->post('/fiscal/limpar-homologacao')->assertRedirect(route('fiscal.index'));
         $this->assertSame([1], DB::table('nf_notas')->pluck('ambiente')->map(fn ($a) => (int) $a)->all());
     }
+
+    public function test_botao_muda_para_producao_e_ajusta_a_numeracao(): void
+    {
+        DB::table('nf_config')->update(['ambiente' => 2, 'serie' => '70000', 'proximo_numero' => 99]);
+        DB::table('nf_notas')->insert(['ambiente' => 1, 'serie' => '00001', 'n_dps' => 3, 'status' => 'emitida', 'competencia' => '2026-10-02', 'c_trib_nac' => '041501', 'descricao' => 'x', 'valor' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $this->como()->post('/fiscal/ambiente/producao')->assertRedirect(route('fiscal.index'));
+        $c = Nfse::config();
+        $this->assertSame([1, '00001', 4], [(int) $c->ambiente, $c->serie, (int) $c->proximo_numero]);
+    }
 }

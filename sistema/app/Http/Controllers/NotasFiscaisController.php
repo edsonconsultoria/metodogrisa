@@ -221,6 +221,18 @@ class NotasFiscaisController extends Controller
         return back()->with('status', 'NFS-e cancelada.');
     }
 
+    /** Passa a emitir em produção (notas com valor fiscal): série 00001 e numeração seguindo as notas de produção já emitidas. */
+    public function producao(Request $r): RedirectResponse
+    {
+        $this->admin($r);
+        $cfg = Nfse::config();
+        $maior = (int) DB::table('nf_notas')->where('ambiente', 1)->where('serie', '00001')->max('n_dps');
+        DB::table('nf_config')->where('id', $cfg->id)->update(['ambiente' => 1, 'serie' => '00001', 'proximo_numero' => $maior + 1, 'updated_at' => now()]);
+        Auditoria::registrar('nf_config', 'ALTERACAO', 'Mudou o ambiente fiscal para PRODUÇÃO');
+
+        return redirect()->route('fiscal.index')->with('status', 'Ambiente alterado para PRODUÇÃO: as próximas notas terão valor fiscal.');
+    }
+
     /** Apaga somente as notas de homologação (ambiente 2), que não têm valor fiscal. Notas de produção nunca são tocadas. */
     public function limparHomologacao(Request $r): RedirectResponse
     {
