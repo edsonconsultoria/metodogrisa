@@ -53,6 +53,31 @@ class NfseClient
         return $r->successful() && str_starts_with($corpo, '%PDF') ? $corpo : null;
     }
 
+    /**
+     * Distribuição de DF-e do ADN: documentos (NFS-e e eventos) do contribuinte a partir de um NSU.
+     *
+     * @return array{ok: bool, http: int, docs: array, mensagens: array}
+     */
+    public function distribuicao(int $nsu, string $cnpj): array
+    {
+        $r = $this->enviar(fn (PendingRequest $h) => $h->get($this->amb['adn']."/contribuintes/DFe/$nsu", ['cnpjConsulta' => $cnpj, 'lote' => 'true']));
+        $j = self::minusculas($r->json() ?? []);
+        $docs = [];
+        foreach ((array) ($j['lotedfe'] ?? []) as $d) {
+            $docs[] = ['nsu' => (int) ($d['nsu'] ?? 0), 'chave' => $d['chaveacesso'] ?? null, 'tipo' => strtoupper((string) ($d['tipodocumento'] ?? '')), 'xml' => ! empty($d['arquivoxml']) ? self::descompactar($d['arquivoxml']) : null];
+        }
+        $msgs = [];
+        foreach (['erros', 'alertas'] as $k) {
+            foreach ((array) ($j[$k] ?? []) as $m) {
+                $msgs[] = is_array($m) ? trim(($m['codigo'] ?? '').' '.($m['descricao'] ?? $m['mensagem'] ?? '')) : (string) $m;
+            }
+        }
+        // 404 = nenhum documento localizado a partir deste NSU (fim da lista)
+        $fim = $r->status() === 404 || ($j['statusprocessamento'] ?? '') === 'NENHUM_DOCUMENTO_LOCALIZADO';
+
+        return ['ok' => $r->successful() || $fim, 'http' => $r->status(), 'docs' => $docs, 'mensagens' => array_values(array_filter($msgs)) ?: ($r->successful() || $fim ? [] : ['HTTP '.$r->status().' — '.mb_substr(trim(strip_tags($r->body())), 0, 300)])];
+    }
+
     public static function compactar(string $xml): string
     {
         return base64_encode(gzencode($xml, 9));

@@ -199,4 +199,126 @@ class Nfse
 
         return $out;
     }
+
+    /**
+     * Importa do ADN as NFS-e já emitidas pelo prestador (e marca as canceladas), cadastrando em "101_pessoas" os tomadores ainda não cadastrados.
+     *
+     * @return array{notas: int, atualizadas: int, canceladas: int, pessoas: int}
+     */
+    public static function importar(int $ambiente, ?int $userId): array
+    {
+        $cfg = self::config();
+        $cli = new NfseClient(self::certificado($cfg), $ambiente);
+        $res = ['notas' => 0, 'atualizadas' => 0, 'canceladas' => 0, 'pessoas' => 0];
+        $nsu = 0;
+        for ($pag = 0; $pag < 500; $pag++) {
+            $r = $cli->distribuicao($nsu, $cfg->cnpj);
+            if (! $r['ok']) {
+                throw new RuntimeException('O ADN recusou a consulta: '.implode(' | ', $r['mensagens']));
+            }
+            if (! $r['docs']) {
+                break;
+            }
+            foreach ($r['docs'] as $d) {
+                $nsu = max($nsu, $d['nsu']);
+                if (! $d['xml']) {
+                    continue;
+                }
+                if (str_contains($d['tipo'], 'EVENTO')) {
+                    $res['canceladas'] += self::importarEvento($d['xml'], $d['chave']);
+                } elseif (str_contains($d['tipo'], 'NFSE')) {
+                    self::importarNota($d['xml'], $d['chave'], $ambiente, $cfg, $userId, $res);
+                }
+            }
+        }
+
+        return $res;
+    }
+
+    /** Cancelamento (evento 101101) de uma nota já importada. */
+    private static function importarEvento(string $xml, ?string $chave): int
+    {
+        $doc = new DOMDocument;
+        if (! @$doc->loadXML($xml)) {
+            return 0;
+        }
+        $x = new DOMXPath($doc);
+        $v = fn (string $tag) => trim((string) $x->evaluate("string(//*[local-name()='$tag'])"));
+        $chave = $v('chNFSe') ?: $chave;
+        if (! $chave || ! str_contains($xml, 'e101101')) {
+            return 0;
+        }
+
+        return DB::table('nf_notas')->where('chave_acesso', $chave)->where('status', '!=', 'cancelada')->update([
+            'status' => 'cancelada', 'cancel_motivo' => mb_substr($v('xMotivo') ?: 'Cancelada no portal nacional', 0, 255), 'cancelada_em' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private static function importarNota(string $xml, ?string $chaveDoc, int $ambiente, object $cfg, ?int $userId, array &$res): void
+    {
+        $doc = new DOMDocument;
+        if (! @$doc->loadXML($xml)) {
+            return;
+        }
+        $x = new DOMXPath($doc);
+        $v = fn (string $tag, string $ctx = '') => trim((string) $x->evaluate("string(//*[local-name()='$tag'])"));
+        $dados = self::lerNfse($xml);
+        $chave = $dados['chave'] ?: $chaveDoc;
+        // só notas em que a empresa é a prestadora
+        $prest = preg_replace('/\D/', '', (string) $x->evaluate("string(//*[local-name()='emit']/*[local-name()='CNPJ'])"));
+        if (! $chave || ($prest !== '' && $prest !== $cfg->cnpj)) {
+            return;
+        }
+        $toma = fn (string $tag) => trim((string) $x->evaluate("string(//*[local-name()='toma']//*[local-name()='$tag'])"));
+        $doc_t = preg_replace('/\D/', '', $toma('CNPJ') ?: $toma('CPF'));
+        $nome = $toma('xNome');
+        $comp = $v('dCompet');
+        $nota = [
+            'ambiente' => (int) ($v('tpAmb') ?: $ambiente), 'serie' => str_pad($v('serie') ?: '1', 5, '0', STR_PAD_LEFT), 'n_dps' => (int) $v('nDPS'), 'id_dps' => (string) $x->evaluate("string(//*[local-name()='infDPS']/@Id)") ?: null,
+            'status' => 'emitida', 'competencia' => $comp !== '' ? substr($comp, 0, 10) : substr((string) ($dados['dh'] ?? date('Y-m-d')), 0, 10),
+            'tomador_doc' => $doc_t ?: null, 'tomador_nome' => $nome ? mb_substr($nome, 0, 255) : null, 'tomador_email' => $toma('email') ?: null, 'tomador_fone' => substr(preg_replace('/\D/', '', $toma('fone')), 0, 20) ?: null,
+            'tomador_cep' => substr(preg_replace('/\D/', '', $toma('CEP')), 0, 8) ?: null, 'tomador_logradouro' => $toma('xLgr') ?: null, 'tomador_numero' => mb_substr($toma('nro'), 0, 20) ?: null,
+            'tomador_complemento' => mb_substr($toma('xCpl'), 0, 80) ?: null, 'tomador_bairro' => mb_substr($toma('xBairro'), 0, 80) ?: null, 'tomador_cod_municipio' => preg_match('/^\d{7}$/', $toma('cMun')) ? $toma('cMun') : null,
+            'c_trib_nac' => $v('cTribNac') ?: $cfg->c_trib_nac, 'descricao' => $v('xDescServ') ?: 'Serviço', 'valor' => (float) $v('vServ'),
+            'chave_acesso' => $chave, 'numero_nfse' => $dados['numero'], 'dh_emissao' => $dados['dh'], 'xml_nfse' => $xml, 'retorno' => 'Importada do portal nacional (ADN).', 'updated_at' => now(),
+        ];
+        // vincula (ou cadastra) o tomador em "101_pessoas"
+        if ($doc_t !== '' && $nome) {
+            $nota['tomador_pessoa_id'] = self::pessoaDoTomador($doc_t, $nota, $res);
+        }
+        $existente = DB::table('nf_notas')->where('chave_acesso', $chave)->first()
+            ?? DB::table('nf_notas')->where(['ambiente' => $nota['ambiente'], 'serie' => $nota['serie'], 'n_dps' => $nota['n_dps']])->first();
+        if ($existente) {
+            // nota emitida pelo sistema: só completa o que faltar, preservando o que já está gravado
+            $upd = ['status' => $existente->status === 'cancelada' ? 'cancelada' : 'emitida', 'chave_acesso' => $chave, 'numero_nfse' => $nota['numero_nfse'], 'dh_emissao' => $nota['dh_emissao'], 'xml_nfse' => $xml, 'updated_at' => now()];
+            if (! $existente->tomador_pessoa_id && ! empty($nota['tomador_pessoa_id'])) {
+                $upd['tomador_pessoa_id'] = $nota['tomador_pessoa_id'];
+            }
+            DB::table('nf_notas')->where('id', $existente->id)->update($upd);
+            $res['atualizadas']++;
+
+            return;
+        }
+        DB::table('nf_notas')->insert($nota + ['user_id' => $userId, 'created_at' => now()]);
+        $res['notas']++;
+    }
+
+    /** Id da pessoa com este CPF/CNPJ; se não existir, cadastra com os dados da nota. */
+    private static function pessoaDoTomador(string $doc, array $nota, array &$res): int
+    {
+        $id = DB::table('101_pessoas')->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(TRIM(cpf_cnpj),'.',''),'-',''),'/',''),' ','') = ?", [$doc])->value('id');
+        if ($id) {
+            return (int) $id;
+        }
+        $c = fn (?string $s, int $n = 50) => $s === null || $s === '' ? null : mb_substr($s, 0, $n);
+        $juridica = strlen($doc) === 14;
+        $res['pessoas']++;
+
+        return (int) DB::table('101_pessoas')->insertGetId([
+            'nome' => mb_substr($nota['tomador_nome'], 0, 50), 'razao_social' => $juridica ? $c($nota['tomador_nome']) : null, 'cpf_cnpj' => $doc,
+            'endereco' => $c($nota['tomador_logradouro']), 'numero' => $c($nota['tomador_numero']), 'complemento' => $c($nota['tomador_complemento']), 'bairro' => $c($nota['tomador_bairro']),
+            'cep' => $c($nota['tomador_cep']), 'fone_1' => $c($nota['tomador_fone']), 'email' => $c($nota['tomador_email']), 'cliente' => 'S', 'eh_usuario' => 0,
+            'obs' => 'Cadastrado na importação de NFS-e', 'inclusao' => now(), 'alteracao' => now(),
+        ]);
+    }
 }

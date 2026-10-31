@@ -202,4 +202,21 @@ class FiscalTest extends TestCase
         $c = Nfse::config();
         $this->assertSame([1, '00001', 4], [(int) $c->ambiente, $c->serie, (int) $c->proximo_numero]);
     }
+
+    public function test_importa_notas_anteriores_e_cadastra_o_tomador(): void
+    {
+        $this->instalarCertificado();
+        $chave = str_repeat('1', 50);
+        $xml = '<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse"><infNFSe Id="NFS'.$chave.'"><nNFSe>49</nNFSe><dhProc>2026-10-02T10:00:00-03:00</dhProc><emit><CNPJ>44450776000189</CNPJ></emit>'
+            .'<DPS><infDPS Id="DPS1"><tpAmb>1</tpAmb><serie>1</serie><nDPS>7</nDPS><dCompet>2026-10-02</dCompet><toma><CPF>05151290975</CPF><xNome>TATIANE LONGO</xNome><end><endNac><cMun>4205407</cMun><CEP>88015400</CEP></endNac><xLgr>RUA A</xLgr><nro>10</nro><xBairro>CENTRO</xBairro></end><email>t@x.com</email></toma>'
+            .'<serv><cServ><cTribNac>041501</cTribNac><xDescServ>Consulta</xDescServ></cServ></serv><valores><vServPrest><vServ>150.00</vServ></vServPrest></valores></infDPS></DPS></infNFSe></NFSe>';
+        $dfe = ['LoteDFe' => [['NSU' => 1, 'ChaveAcesso' => $chave, 'TipoDocumento' => 'NFSE', 'ArquivoXml' => NfseClient::compactar($xml)]]];
+        Http::fakeSequence()->push($dfe)->push(['StatusProcessamento' => 'NENHUM_DOCUMENTO_LOCALIZADO'], 404);
+        $this->como()->post('/fiscal/importar')->assertRedirect(route('fiscal.index'))->assertSessionHas('status');
+        $n = DB::table('nf_notas')->where('chave_acesso', $chave)->first();
+        $this->assertSame([49, 150.0, '00001', 7], [(int) $n->numero_nfse, (float) $n->valor, $n->serie, (int) $n->n_dps]);
+        $p = DB::table('101_pessoas')->where('cpf_cnpj', '05151290975')->first();
+        $this->assertSame('TATIANE LONGO', $p->nome);
+        $this->assertSame($p->id, (int) $n->tomador_pessoa_id);
+    }
 }

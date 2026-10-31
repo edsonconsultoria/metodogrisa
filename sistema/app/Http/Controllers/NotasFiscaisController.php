@@ -221,6 +221,24 @@ class NotasFiscaisController extends Controller
         return back()->with('status', 'NFS-e cancelada.');
     }
 
+    /** Importa do portal nacional as notas já emitidas e cadastra os tomadores que ainda não são pessoas. */
+    public function importar(Request $r): RedirectResponse
+    {
+        $this->admin($r);
+        @set_time_limit(300);
+        $amb = $r->input('ambiente') === '2' ? 2 : 1;
+        try {
+            $res = Nfse::importar($amb, $r->user()->id);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('erro', $e->getMessage());
+        }
+        Auditoria::registrar('nf_notas', 'INCLUSAO', "Importou NFS-e do portal nacional: {$res['notas']} nova(s), {$res['atualizadas']} atualizada(s), {$res['canceladas']} cancelada(s), {$res['pessoas']} pessoa(s) cadastrada(s)");
+
+        return redirect()->route('fiscal.index')->with('status', "Importação concluída: {$res['notas']} nota(s) nova(s), {$res['atualizadas']} atualizada(s), {$res['canceladas']} cancelamento(s) e {$res['pessoas']} pessoa(s) cadastrada(s).");
+    }
+
     /** Passa a emitir em produção (notas com valor fiscal): série 00001 e numeração seguindo as notas de produção já emitidas. */
     public function producao(Request $r): RedirectResponse
     {
