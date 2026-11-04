@@ -186,7 +186,14 @@ class ModuloController extends Controller
         $linha = DB::table($m['tabela'])->where($m['pk'], $id)->first();
         abort_unless($linha, 404);
 
-        return view('crud.form', ['m' => $m, 'l' => $linha, 'id' => $id] + $this->auxiliares($m, $linha));
+        // abas como no sistema legado (?tab=dados|turmas|aulas…)
+        $abas = \App\Services\Abas::lista($slug, $id, $linha);
+        $aba = isset($abas[$request->query('tab')]) ? $request->query('tab') : 'dados';
+
+        return view('crud.form', [
+            'm' => $m, 'l' => $linha, 'id' => $id, 'abas' => $abas, 'aba' => $aba,
+            'abaDados' => $aba === 'dados' ? \App\Services\Abas::extrasDados($slug, $id) : \App\Services\Abas::dados($slug, $aba, $id, $linha),
+        ] + $this->auxiliares($m, $linha));
     }
 
     private function auxiliares(array $m, object $linha): array
@@ -303,7 +310,7 @@ class ModuloController extends Controller
         Auditoria::registrar($m['tabela'], $anterior ? 'ALTERACAO' : 'INCLUSAO', ($anterior ? 'Alterou' : 'Incluiu')." registro #{$id} em {$m['titulo']}");
 
         $volta = $request->input('_voltar');
-        $destino = ($volta && str_starts_with($volta, url('/'))) ? $volta : route('modulo.show', [$m['slug'], $id]);
+        $destino = ($volta && str_starts_with($volta, url('/'))) ? $volta : route('modulo.index', $m['slug']);
 
         return redirect($destino)->with('status', 'Registro salvo com sucesso.');
     }
