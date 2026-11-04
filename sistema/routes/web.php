@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CronogramaImportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentosController;
 use App\Http\Controllers\EspeciaisController;
@@ -95,6 +96,12 @@ Route::middleware(['auth', 'perfil'])->group(function () {
         Route::post('/instalar', 'instalar')->name('site.instalar');
         Route::post('/pedidos/{id}', 'pedido')->whereNumber('id')->name('site.pedido');
         Route::post('/contatos/{id}', 'contato')->whereNumber('id')->name('site.contato');
+    });
+
+    Route::prefix('cronograma/importar')->controller(CronogramaImportController::class)->group(function () {
+        Route::get('/', 'form')->name('cronograma.importar');
+        Route::post('/previa', 'previa')->middleware('throttle:20,1')->name('cronograma.previa');
+        Route::post('/confirmar', 'confirmar')->middleware('throttle:10,1')->name('cronograma.confirmar');
     });
 
     // CRUD genérico dos módulos

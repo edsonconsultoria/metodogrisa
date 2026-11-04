@@ -6,6 +6,7 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
     <div><h1 class="font-serif text-3xl font-semibold text-navy">{{ $m['titulo'] }}</h1><p class="text-sm text-slate-500">{{ number_format($dados->total(), 0, ',', '.') }} registro(s)</p></div>
     <div class="flex flex-wrap gap-2">
+        @includeIf('crud.topo.'.$m['slug'])
         <a href="{{ request()->fullUrlWithQuery(['exportar' => 1]) }}" class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-600 hover:border-gold-600">Exportar CSV</a>
         @if (! $ro && empty($m['sem_criar']))<a href="{{ route('modulo.create', $m['slug']) }}" class="rounded-full bg-gold-grad px-6 py-2 text-sm font-semibold text-navy-900 shadow">+ Novo</a>@endif
     </div>
