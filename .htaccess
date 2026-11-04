@@ -1,0 +1,2 @@
+# Página de erro 404 personalizada (os sistemas em /sistema, /aluno e /metodogrisa tratam o próprio 404)
+ErrorDocument 404 /404.php

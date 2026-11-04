@@ -231,8 +231,7 @@ if ($contentFile && in_array($action, $controllerActions, true)) {
         }
         include $contentFile;
     } else {
-        http_response_code(404);
-        echo 'Rota não encontrada.';
+        include __DIR__ . '/404.php';
     }
     exit;
 }
