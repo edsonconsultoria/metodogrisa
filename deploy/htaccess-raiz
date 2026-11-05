@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    # URLs antigas do portal do aluno (/aluno/...) redirecionam para a raiz
+    RewriteRule ^aluno(/.*)?$ $1 [R=301,L]
+    # Subsistemas e pastas servidas diretamente (cada um trata o próprio 404)
+    RewriteRule ^(sistema|metodogrisa|uploads|files|\.well-known)(/|$) - [L]
+    # Arquivos estáticos públicos (imagens, favicon, robots)
+    RewriteRule ^(img/.+|favicon\.ico|robots\.txt)$ public/$1 [L]
+    # Todo o resto passa pelo Laravel (nunca expõe .env, vendor, storage, backup etc.)
+    RewriteRule ^(?!public/) index.php [L]
+</IfModule>

@@ -1,7 +1,7 @@
 import json, os, sys, threading, queue
 from ftplib import FTP, error_perm
 cfg = json.load(open(sys.argv[1]))
-SRC = sys.argv[2]; REMOTE = sys.argv[3] if len(sys.argv) > 3 else '/public_html/aluno'
+SRC = sys.argv[2]; REMOTE = sys.argv[3] if len(sys.argv) > 3 else '/public_html'
 files = []
 for d, _, fs in os.walk(SRC):
     for f in fs:
