@@ -29,36 +29,44 @@
         <table class="min-w-full text-sm">
             <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
                 <tr>
+                    <th class="w-16 px-3 py-3">Ações</th>
                     @unless ($ro)<th class="w-10 px-3 py-3"><input type="checkbox" @change="document.querySelectorAll('.sel').forEach(c => { c.checked = $event.target.checked }); n = document.querySelectorAll('.sel:checked').length"></th>@endunless
                     @foreach ($m['lista'] as $col)
                         @php($c = $m['campos'][$col] ?? ['rotulo' => ucfirst($col)])
                         <th class="whitespace-nowrap px-3 py-3"><a href="{{ request()->fullUrlWithQuery(['ordenar' => $col, 'dir' => request('ordenar') === $col && request('dir') !== 'desc' ? 'desc' : 'asc']) }}" class="hover:text-gold-700">{{ $c['rotulo'] }} @if (request('ordenar') === $col){{ request('dir') === 'desc' ? '↓' : '↑' }}@endif</a></th>
                     @endforeach
-                    <th class="px-3 py-3 text-right">Ações</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($dados as $l)
                     @php($id = $l->{$m['pk']})
                     <tr class="hover:bg-gold-500/5">
+                        <td class="px-3 py-2.5"><x-acoes-lista>
+                            <a href="{{ route('modulo.show', [$m['slug'], $id]) }}" class="text-navy hover:text-gold-700">Visualizar</a>
+                            @unless ($ro)<a href="{{ route('modulo.edit', [$m['slug'], $id]) }}" class="text-navy hover:text-gold-700">Editar</a>@endunless
+                            @includeIf('crud.lista.'.$m['slug'])
+                        </x-acoes-lista></td>
                         @unless ($ro)<td class="px-3 py-2.5"><input type="checkbox" name="ids[]" value="{{ $id }}" class="sel" @change="n = document.querySelectorAll('.sel:checked').length"></td>@endunless
                         @foreach ($m['lista'] as $col)
                             <td class="max-w-xs truncate px-3 py-2.5 {{ $loop->first ? 'font-medium text-navy' : 'text-slate-600' }}">
                                 @if ($loop->first)<a href="{{ route('modulo.show', [$m['slug'], $id]) }}" class="hover:text-gold-700 hover:underline">{{ $ctl->valor($m, $l, $col, $rels) ?: '#'.$id }}</a>@else{{ $ctl->valor($m, $l, $col, $rels) }}@endif
                             </td>
                         @endforeach
-                        <td class="whitespace-nowrap px-3 py-2.5 text-right">
-                            <a href="{{ route('modulo.show', [$m['slug'], $id]) }}" class="text-navy hover:text-gold-700">Ver</a>
-                            @unless ($ro)<a href="{{ route('modulo.edit', [$m['slug'], $id]) }}" class="ml-3 text-navy hover:text-gold-700">Editar</a>@endunless
-                        </td>
+
                     </tr>
                 @empty
-                    <tr><td colspan="{{ count($m['lista']) + 2 }}" class="px-3 py-12 text-center text-slate-400">Nenhum registro encontrado.</td></tr>
+                    <tr><td colspan="{{ count($m['lista']) + ($ro ? 1 : 2) }}" class="px-3 py-12 text-center text-slate-400">Nenhum registro encontrado.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
     @unless ($ro)<div x-show="n > 0" x-cloak class="mt-3 flex items-center gap-3 text-sm"><input type="hidden" name="acao" value="excluir"><span class="text-slate-500" x-text="n + ' selecionado(s)'"></span><button class="rounded-full bg-red-600 px-5 py-2 font-semibold text-white">Excluir selecionados</button></div>@endunless
 </form>
+@if ($m['slug'] === 'etapas' && ! $ro)
+    @foreach ($dados as $registro)
+        <form id="copiar-etapa-{{ $registro->id }}" method="POST" action="{{ route('modulo.copiar', ['etapas', $registro->id]) }}">@csrf</form>
+        <form id="excluir-etapa-{{ $registro->id }}" method="POST" action="{{ route('modulo.destroy', ['etapas', $registro->id]) }}" onsubmit="return confirm('Tem certeza que deseja excluir este registro?')">@csrf @method('DELETE')</form>
+    @endforeach
+@endif
 <div class="mt-5">{{ $dados->links() }}</div>
 @endsection

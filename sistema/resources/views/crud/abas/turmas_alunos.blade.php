@@ -9,14 +9,14 @@
         <button x-show="lista.length" class="rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-white">Vincular selecionados</button>
     </form>
     <div class="overflow-x-auto"><table class="min-w-full text-sm">
-        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-2">Nome</th><th class="px-4 py-2">Status</th><th class="px-4 py-2 text-center">Cert. MG</th><th class="px-4 py-2 text-center">Cert. Uni.</th><th class="px-4 py-2">Contato</th><th class="px-4 py-2"></th></tr></thead>
+        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th class="w-16 px-4 py-2">Ações</th><th class="px-4 py-2">Nome</th><th class="px-4 py-2">Status</th><th class="px-4 py-2 text-center">Cert. MG</th><th class="px-4 py-2 text-center">Cert. Uni.</th><th class="px-4 py-2">Contato</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($dados['alunos'] as $a)
-            <tr><td class="px-4 py-2 font-medium"><a href="{{ route('modulo.edit', ['pessoas', $a->pessoa]) }}" class="text-navy hover:underline">{{ $a->nome }}</a></td><td class="px-4 py-2 text-xs">{{ $a->status ?: '—' }}{{ $a->tipo ? ' · '.$a->tipo : '' }}</td>
+            <tr><td class="px-4 py-2"><x-acoes-lista><a href="{{ route('modulo.edit', ['alunos', $a->vinculo, 'voltar' => $voltarAba]) }}" class="font-semibold text-gold-700 hover:underline">Editar vínculo</a>
+                    <form method="POST" action="{{ route('modulo.destroy', ['alunos', $a->vinculo]) }}" class="ml-2 inline" onsubmit="return confirm('Remover o aluno desta turma?')">@csrf @method('DELETE')<button class="text-red-500 hover:underline">Remover</button></form></x-acoes-lista></td><td class="px-4 py-2 font-medium"><a href="{{ route('modulo.edit', ['pessoas', $a->pessoa]) }}" class="text-navy hover:underline">{{ $a->nome }}</a></td><td class="px-4 py-2 text-xs">{{ $a->status ?: '—' }}{{ $a->tipo ? ' · '.$a->tipo : '' }}</td>
                 <td class="px-4 py-2 text-center">{{ $a->emitido_cert_metodo_grisa ? '✓' : '—' }}</td><td class="px-4 py-2 text-center">{{ $a->emitido_cert_universidade ? '✓' : '—' }}</td>
                 <td class="px-4 py-2 text-xs">{{ $a->fone_1 }}<br>{{ $a->email }}</td>
-                <td class="whitespace-nowrap px-4 py-2 text-right text-xs"><a href="{{ route('modulo.edit', ['alunos', $a->vinculo, 'voltar' => $voltarAba]) }}" class="font-semibold text-gold-700 hover:underline">Editar vínculo</a>
-                    <form method="POST" action="{{ route('modulo.destroy', ['alunos', $a->vinculo]) }}" class="ml-2 inline" onsubmit="return confirm('Remover o aluno desta turma?')">@csrf @method('DELETE')<button class="text-red-500 hover:underline">Remover</button></form></td></tr>
+                </tr>
         @empty<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhum aluno vinculado a esta turma.</td></tr>@endforelse
         </tbody>
     </table></div>

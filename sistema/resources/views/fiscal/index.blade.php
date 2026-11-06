@@ -22,12 +22,12 @@
     <button class="rounded-xl bg-navy px-5 py-2 font-semibold text-white">Filtrar</button>
 </form>
 <section class="mt-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-    <table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th class="p-3">Nº NFS-e</th><th>DPS</th><th>Competência</th><th>Tomador</th><th class="text-right">Valor</th><th class="pl-4">Situação</th><th></th></tr></thead>
-    <tbody>@forelse ($notas as $n)<tr class="border-b border-slate-100 hover:bg-slate-50">
+    <table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th class="w-16 p-3">Ações</th><th class="p-3">Nº NFS-e</th><th>DPS</th><th>Competência</th><th>Tomador</th><th class="text-right">Valor</th><th class="pl-4">Situação</th></tr></thead>
+    <tbody>@forelse ($notas as $n)<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="p-3"><x-acoes-lista><a href="{{ route('fiscal.show', $n->id) }}" class="font-semibold text-gold-700">Abrir</a><a href="{{ route('fiscal.create', ['copiar' => $n->id]) }}" class="font-semibold text-navy">Copiar</a></x-acoes-lista></td>
         <td class="p-3 font-semibold text-navy">{{ $n->numero_nfse ?: '—' }}</td><td>{{ $n->n_dps }}</td><td>{{ date('d/m/Y', strtotime($n->competencia)) }}</td>
         <td>{{ $n->tomador_nome ?: 'Não identificado' }}<span class="block text-xs text-slate-400">{{ $n->tomador_doc }}</span></td>
         <td class="text-right">{{ $f($n->valor) }}</td><td class="pl-4"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $cor[$n->status] }}">{{ ucfirst($n->status) }}</span>@if ($n->ambiente == 2)<span class="ml-1 text-[10px] uppercase text-amber-600">homolog.</span>@endif</td>
-        <td class="pr-3 text-right"><a href="{{ route('fiscal.show', $n->id) }}" class="font-semibold text-gold-700">Abrir</a> · <a href="{{ route('fiscal.create', ['copiar' => $n->id]) }}" class="font-semibold text-navy">Copiar</a></td></tr>
+        </tr>
     @empty<tr><td colspan="7" class="p-6 text-center text-slate-400">Nenhuma nota encontrada.</td></tr>@endforelse</tbody></table>
 </section>
 <div class="mt-4">{{ $notas->links() }}</div>

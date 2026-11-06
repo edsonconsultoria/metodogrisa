@@ -19,7 +19,7 @@
         } } }
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <style>[x-cloak]{display:none!important}.conteudo-rico img{max-width:100%;height:auto}.conteudo-rico p{margin-bottom:.6rem}.conteudo-rico table{border-collapse:collapse}.conteudo-rico td,.conteudo-rico th{border:1px solid #cbd5e1;padding:.25rem .5rem}</style>
+    <style>[x-cloak]{display:none!important}.conteudo-rico img{max-width:100%;height:auto}.conteudo-rico p{margin-bottom:.6rem}.conteudo-rico table{border-collapse:collapse}.conteudo-rico td,.conteudo-rico th{border:1px solid #cbd5e1;padding:.25rem .5rem}.menu-acoes[hidden]{display:none!important}.menu-acoes a,.menu-acoes button{display:block;width:100%;padding:.5rem .75rem;text-align:left;border-radius:.5rem;white-space:nowrap}.menu-acoes a:hover,.menu-acoes button:hover{background:#f1f5f9}.menu-acoes form{display:block;margin:0}</style>
     <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('busca', (modulo, id, texto) => ({
@@ -32,6 +32,48 @@
         }));
     });
 </script>
+<script>
+    (() => {
+        let ativo = null;
+        function fechar(foco = false) {
+            if (!ativo) return;
+            const { botao, painel } = ativo;
+            painel.hidden = true;
+            botao.setAttribute('aria-expanded', 'false');
+            ativo = null;
+            if (foco) botao.focus();
+        }
+        document.addEventListener('click', event => {
+            const botao = event.target.closest('[data-acoes-toggle]');
+            if (!botao) {
+                if (ativo && !ativo.painel.contains(event.target)) fechar();
+                return;
+            }
+            const mesmo = ativo && ativo.botao === botao;
+            fechar();
+            if (mesmo) return;
+            const painel = botao.closest('[data-acoes-lista]').querySelector('[data-acoes-painel]');
+            const rect = botao.getBoundingClientRect();
+            painel.hidden = false;
+            painel.style.left = (rect.right + 8) + 'px';
+            painel.style.top = Math.max(8, Math.min(rect.top, window.innerHeight - painel.offsetHeight - 8)) + 'px';
+            painel.style.maxHeight = Math.max(120, window.innerHeight - 16) + 'px';
+            painel.style.overflowY = 'auto';
+            botao.setAttribute('aria-expanded', 'true');
+            ativo = { botao, painel };
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && ativo) {
+                event.preventDefault();
+                fechar(true);
+            }
+        });
+        window.addEventListener('resize', () => fechar());
+        document.addEventListener('scroll', event => {
+            if (ativo && !ativo.painel.contains(event.target)) fechar();
+        }, true);
+    })();
+    </script>
 @stack('head')
 </head>
 @yield('corpo')

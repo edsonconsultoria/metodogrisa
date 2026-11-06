@@ -96,7 +96,9 @@ class ModuloController extends Controller
         $dados = $q->paginate(config('sistema.por_pagina'))->withQueryString();
         $rels = $this->resolver($m, $dados->items(), $m['lista']);
 
-        return view('crud.index', ['m' => $m, 'dados' => $dados, 'rels' => $rels, 'filtros' => $this->filtrosView($m)]);
+        $agendas = $slug === 'etapas' ? app(\App\Services\Etapas\Cronograma::class)->agendas($dados->pluck($m['pk'])->all()) : [];
+
+        return view('crud.index', ['agendas' => $agendas, 'm' => $m, 'dados' => $dados, 'rels' => $rels, 'filtros' => $this->filtrosView($m)]);
     }
 
     /** Resolve rótulos de campos relacionais para um conjunto de linhas. */

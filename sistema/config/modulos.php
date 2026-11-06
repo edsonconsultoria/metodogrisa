@@ -60,7 +60,7 @@ return [
 
         // ───────── Cursos ─────────
         'faculdades' => ['tabela' => '104_faculdades', 'titulo' => 'Faculdades', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'email'], 'busca' => ['nome']],
-        'etapas' => ['tabela' => '104_etapas', 'titulo' => 'Etapas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'dia_1', 'dia_2'], 'busca' => ['nome'], 'ordem' => 'id desc'],
+        'etapas' => ['tabela' => '104_etapas', 'copiavel' => true, 'titulo' => 'Etapas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'dia_1', 'dia_2'], 'busca' => ['nome'], 'ordem' => 'id desc'],
         'turmas' => ['tabela' => '104_turmas', 'titulo' => 'Turmas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'inicio', 'termino', 'faculdade'], 'busca' => ['nome'], 'filtros' => ['faculdade'], 'ordem' => 'inicio desc',
             'campos' => ['documentos' => ['tipo' => 'arquivos'], 'observacao' => ['tipo' => 'longo']], 'detalhe' => 'turma'],
         'etapas_turmas' => ['tabela' => '104_etapas_turmas', 'titulo' => 'Etapas por turma', 'grupo' => 'Cursos', 'rotulo' => ['etapa_da_turma'], 'lista' => ['turma', 'etapa', 'etapa_da_turma', 'link_ead'], 'filtros' => ['turma', 'etapa'], 'busca' => ['etapa_da_turma'], 'ordem' => 'id desc', 'copiavel' => true,

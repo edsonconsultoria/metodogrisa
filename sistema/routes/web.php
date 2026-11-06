@@ -104,6 +104,8 @@ Route::middleware(['auth', 'perfil'])->group(function () {
         Route::post('/confirmar', 'confirmar')->middleware('throttle:10,1')->name('cronograma.confirmar');
     });
 
+    Route::get('/etapas/{id}/cronograma', [\App\Http\Controllers\EtapasController::class, 'cronograma'])->whereNumber('id')->name('etapas.cronograma');
+
     // CRUD genérico dos módulos
     Route::prefix('m/{slug}')->controller(ModuloController::class)->group(function () {
         Route::get('/', 'index')->name('modulo.index');
