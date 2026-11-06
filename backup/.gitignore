@@ -14,3 +14,4 @@ check_schema.php
 # Env config might have sensitive details, maybe app/config.php if we should ignore it over time, but for now typical PHP ignores
 .env
 .env.*
+.htpasswd

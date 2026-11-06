@@ -1,1 +1,14 @@
-Require all denied
+# Sistema legado: protegido por usuário e senha
+AuthType Basic
+AuthName "Sistema legado - acesso restrito"
+AuthUserFile /home/u321266522/domains/eadmetodogrisa.com.br/public_html/backup/.htpasswd
+Require valid-user
+
+# Nunca servir arquivos sensíveis nem pastas internas
+<FilesMatch "^(\.|error_log|composer\.(json|lock)|.*\.(env|log|sql|md|txt))">
+    Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|vendor|logs|storage|scratch|tmp)(/|$) - [F,L]
+</IfModule>
