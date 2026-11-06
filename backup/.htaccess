@@ -1,8 +1,5 @@
-# Sistema legado: protegido por usuário e senha
-AuthType Basic
-AuthName "Sistema legado - acesso restrito"
-AuthUserFile /home/u321266522/domains/eadmetodogrisa.com.br/public_html/backup/.htpasswd
-Require valid-user
+# Sistema legado: abre normalmente com o login do próprio sistema
+DirectoryIndex index.php
 
 # Nunca servir arquivos sensíveis nem pastas internas
 <FilesMatch "^(\.|error_log|composer\.(json|lock)|.*\.(env|log|sql|md|txt))">
