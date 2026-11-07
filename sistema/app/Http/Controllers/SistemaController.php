@@ -39,6 +39,9 @@ class SistemaController extends Controller
         if (! Hash::check($d['senha_atual'], $r->user()->senha_hash)) {
             return back()->withErrors(['senha_atual' => 'Senha atual incorreta.']);
         }
+        if (app(\App\Services\SenhaProvisoria::class)->pendente($r->user()) && Hash::check($d['nova_senha'], $r->user()->senha_hash)) {
+            return back()->withErrors(['nova_senha' => 'Escolha uma senha diferente da senha provisória.']);
+        }
         DB::table('101_pessoas')->where('id', $r->user()->id)->update(['senha_hash' => Hash::make($d['nova_senha']), 'alteracao' => now()]);
         Auditoria::registrar('101_pessoas', 'ALTERACAO', 'Alterou a própria senha');
 

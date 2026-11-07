@@ -20,6 +20,11 @@ class ApenasComPerfil
             return redirect()->route('login')->withErrors(['login' => 'Seu acesso foi desativado. Fale com a secretaria.']);
         }
 
+        if ($u && app(\App\Services\SenhaProvisoria::class)->pendente($u)
+            && ! $request->routeIs('perfil', 'perfil.senha', 'logout')) {
+            return redirect()->route('perfil')->with('status', 'Sua senha é provisória. Cadastre uma nova senha para continuar.');
+        }
+
         return $next($request);
     }
 }

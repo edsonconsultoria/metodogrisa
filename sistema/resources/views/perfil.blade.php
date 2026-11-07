@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 @section('title', 'Minha senha')
 @section('conteudo')
+@if (app(\App\Services\SenhaProvisoria::class)->pendente(auth()->user()))
+    <p class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Sua senha é provisória. Informe a senha recebida pelo WhatsApp e escolha uma nova senha para continuar.</p>
+@endif
 <h1 class="font-serif text-3xl font-semibold text-navy">Alterar minha senha</h1>
 <form method="POST" action="{{ route('perfil.senha') }}" class="mt-6 max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6">@csrf
     <x-campo nome="senha_atual" rotulo="Senha atual" tipo="password" auto="current-password" />

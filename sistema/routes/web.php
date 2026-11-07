@@ -33,6 +33,9 @@ Route::middleware(['auth', 'perfil'])->group(function () {
     Route::match(['get', 'post'], '/backup', [SistemaController::class, 'backup'])->name('backup');
     Route::post('/pessoas/{id}/acesso', [SistemaController::class, 'enviarAcesso'])->whereNumber('id')->name('pessoas.acesso');
 
+    Route::get('/pessoas/{id}/acesso-whatsapp', [\App\Http\Controllers\AcessoWhatsAppController::class, 'preparar'])->whereNumber('id')->name('pessoas.whatsapp');
+    Route::post('/pessoas/{id}/acesso-whatsapp', [\App\Http\Controllers\AcessoWhatsAppController::class, 'gerar'])->whereNumber('id')->middleware('throttle:5,1')->name('pessoas.whatsapp.gerar');
+
     // Ações especiais ligadas às telas de detalhe
     Route::controller(EspeciaisController::class)->group(function () {
         Route::post('/turmas/{turma}/alunos', 'vincularAlunos')->name('turmas.vincular');

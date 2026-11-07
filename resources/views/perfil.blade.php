@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Meus dados')
 @section('conteudo')
+@if (app(\App\Services\SenhaProvisoria::class)->pendente(auth()->user()))
+    <p class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Sua senha é provisória. Informe a senha recebida pelo WhatsApp e escolha uma nova senha para continuar.</p>
+@endif
 <h1 class="font-serif text-3xl font-semibold text-navy">Meus dados</h1>
 <div class="mt-8 grid gap-8 lg:grid-cols-2">
     <section class="rounded-2xl border border-slate-200 bg-white p-6">

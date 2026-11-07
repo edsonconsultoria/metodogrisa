@@ -27,6 +27,9 @@ class PerfilController extends Controller
         if (! Hash::check($d['senha_atual'], $u->senha_hash)) {
             return back()->withErrors(['senha_atual' => 'Senha atual incorreta.']);
         }
+        if (app(\App\Services\SenhaProvisoria::class)->pendente($u) && Hash::check($d['nova_senha'], $u->senha_hash)) {
+            return back()->withErrors(['nova_senha' => 'Escolha uma senha diferente da senha provisória.']);
+        }
         DB::table('101_pessoas')->where('id', $u->id)->update(['senha_hash' => Hash::make($d['nova_senha']), 'alteracao' => now()]);
 
         return back()->with('status', 'Senha alterada com sucesso.');
