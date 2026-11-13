@@ -71,34 +71,4 @@ class SistemaController extends Controller
 
         return back()->with('status', 'Novo acesso enviado para '.$p->email.'.');
     }
-
-    /** Backup SQL completo (estrutura + dados) para download. Somente superadministrador. */
-    public function backup(Request $r): View|StreamedResponse
-    {
-        abort_unless($r->user()->perfil === 'SUPERADMIN', 403, 'Apenas o superadministrador pode gerar backups.');
-        if (! $r->isMethod('post')) {
-            return view('backup');
-        }
-        Auditoria::registrar('backup', 'ACESSO', 'Gerou backup do banco de dados');
-
-        return response()->streamDownload(function () {
-            $pdo = DB::getPdo();
-            $mysql = DB::connection()->getDriverName() === 'mysql';
-            echo "-- Backup Método Grisa em ".date('Y-m-d H:i:s')."\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n";
-            $tabelas = $mysql ? array_map(fn ($t) => array_values((array) $t)[0], DB::select('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"')) : array_map(fn ($t) => $t->name, DB::select("SELECT name FROM sqlite_master WHERE type='table'"));
-            foreach ($tabelas as $t) {
-                if ($mysql) {
-                    echo "DROP TABLE IF EXISTS `$t`;\n".(array_values((array) DB::select("SHOW CREATE TABLE `$t`")[0])[1]).";\n\n";
-                }
-                DB::table($t)->orderByRaw('1')->chunk(500, function ($linhas) use ($t, $pdo) {
-                    foreach ($linhas as $l) {
-                        $vals = array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), (array) $l);
-                        echo "INSERT INTO `$t` VALUES (".implode(',', $vals).");\n";
-                    }
-                });
-                echo "\n";
-            }
-            echo "SET FOREIGN_KEY_CHECKS=1;\n";
-        }, 'backup_metodogrisa_'.date('Ymd_His').'.sql', ['Content-Type' => 'application/sql']);
-    }
 }

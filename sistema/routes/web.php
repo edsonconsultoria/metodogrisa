@@ -30,7 +30,12 @@ Route::middleware(['auth', 'perfil'])->group(function () {
     Route::get('/manual', [SistemaController::class, 'manual'])->name('manual');
     Route::get('/perfil', [SistemaController::class, 'perfil'])->name('perfil');
     Route::post('/perfil/senha', [SistemaController::class, 'senha'])->name('perfil.senha');
-    Route::match(['get', 'post'], '/backup', [SistemaController::class, 'backup'])->name('backup');
+    Route::prefix('backup')->controller(\App\Http\Controllers\BackupController::class)->group(function () {
+        Route::get('/', 'index')->name('backup');
+        Route::post('/gerar', 'gerar')->middleware('throttle:5,1')->name('backup.gerar');
+        Route::post('/{id}/baixar', 'baixar')->middleware('throttle:20,1')->name('backup.baixar');
+        Route::post('/{id}/excluir', 'excluir')->name('backup.excluir');
+    });
     Route::post('/pessoas/{id}/acesso', [SistemaController::class, 'enviarAcesso'])->whereNumber('id')->name('pessoas.acesso');
 
     Route::get('/pessoas/{id}/acesso-whatsapp', [\App\Http\Controllers\AcessoWhatsAppController::class, 'preparar'])->whereNumber('id')->name('pessoas.whatsapp');
