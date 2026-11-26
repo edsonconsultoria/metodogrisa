@@ -22,6 +22,15 @@
     <style>[x-cloak]{display:none!important}.conteudo-rico img{max-width:100%;height:auto}.conteudo-rico p{margin-bottom:.6rem}.conteudo-rico table{border-collapse:collapse}.conteudo-rico td,.conteudo-rico th{border:1px solid #cbd5e1;padding:.25rem .5rem}.menu-acoes[hidden]{display:none!important}.menu-acoes a,.menu-acoes button{display:block;width:100%;padding:.5rem .75rem;text-align:left;border-radius:.5rem;white-space:nowrap}.menu-acoes a:hover,.menu-acoes button:hover{background:#f1f5f9}.menu-acoes form{display:block;margin:0}</style>
     <script>
     document.addEventListener('alpine:init', () => {
+        Alpine.data('buscaMenu', (itens) => ({
+            itens, q: '', aberto: false, sel: 0,
+            norm(t) { return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); },
+            get lista() {
+                const termos = this.norm(this.q).split(/\s+/).filter(Boolean);
+                return this.itens.filter(i => { const alvo = this.norm(i.t + ' ' + i.g); return termos.every(t => alvo.includes(t)); }).slice(0, 40);
+            },
+            ir(i) { if (i) window.location = i.u; },
+        }));
         Alpine.data('busca', (modulo, id, texto) => ({
             id, texto, itens: [], aberto: false,
             async procurar() {
