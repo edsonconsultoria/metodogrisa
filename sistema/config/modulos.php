@@ -11,7 +11,23 @@ $ufs = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 
 $perfis = ['ALUNO' => 'Aluno', 'PROFESSOR' => 'Professor', 'ADMIN' => 'Administrador', 'SUPERADMIN' => 'Superadministrador'];
 
 return [
-    'grupos' => ['Cadastros', 'Cursos', 'Provas', 'Documentos', 'Financeiro', 'Marketing', 'Site e Loja', 'Vendas (106)', 'Sistema'],
+    'grupos' => ['Cadastros', 'Cursos e Turmas', 'Alunos', 'Aulas e Professores', 'Avaliações', 'Provas', 'Documentos', 'Financeiro', 'Contabilidade', 'Marketing', 'Site e Loja', 'Vendas (106)', 'Sistema'],
+
+    // ordem dos itens dentro de cada grupo do menu (os não listados vão ao final)
+    'ordem_menu' => [
+        'pessoas', 'interessados',
+        'faculdades', 'etapas', 'turmas', 'etapas_turmas', 'disciplinas', 'turmas_disciplinas', 'horario_padrao',
+        'alunos', 'matriculas', 'turmas_notas',
+        'aulas', 'professores', 'coordenadores',
+        'tipo_avaliacao', 'avaliacao_itens', 'avaliacao',
+        'provas', 'questoes', 'questoes_opcoes', 'provas_questoes', 'provas_alunos', 'provas_respostas',
+        'documentos_modelos', 'documentos_modelos_variaveis', 'documentos_gerados', 'documentos_arquivos',
+        'fin_lancamentos', 'fin_contas', 'fin_categorias',
+        'plano_contas', 'centros_custo', 'diario', 'lancamentos_recorrentes',
+        'mailling', 'mailling_lista', 'mailling_envios', 'teste_paranormalidade',
+        'site_pedidos', 'site_produtos', 'site_contatos',
+        'parametros', 'estados', 'videos_treinamento', 'log', 'moodle_alunos', 'moodle_aulas',
+    ],
 
     // coluna => módulo relacionado (aplicado a qualquer módulo que tenha a coluna)
     'fk' => [
@@ -59,26 +75,26 @@ return [
             'busca' => ['nome', 'email', 'telefone'], 'ordem' => 'cadastramento desc', 'campos' => ['notas' => ['tipo' => 'longo'], 'origem' => ['tipo' => 'sel', 'opcoes' => ['Site' => 'Site', 'Instagram' => 'Instagram', 'Indicação' => 'Indicação', 'WhatsApp' => 'WhatsApp', 'Outro' => 'Outro']]]],
 
         // ───────── Cursos ─────────
-        'faculdades' => ['tabela' => '104_faculdades', 'titulo' => 'Faculdades', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'email'], 'busca' => ['nome']],
-        'etapas' => ['tabela' => '104_etapas', 'copiavel' => true, 'titulo' => 'Etapas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'dia_1', 'dia_2'], 'busca' => ['nome'], 'ordem' => 'id desc'],
-        'turmas' => ['tabela' => '104_turmas', 'titulo' => 'Turmas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'inicio', 'termino', 'faculdade'], 'busca' => ['nome'], 'filtros' => ['faculdade'], 'ordem' => 'inicio desc',
+        'faculdades' => ['tabela' => '104_faculdades', 'titulo' => 'Faculdades', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['nome'], 'lista' => ['nome', 'email'], 'busca' => ['nome']],
+        'etapas' => ['tabela' => '104_etapas', 'copiavel' => true, 'titulo' => 'Etapas', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['nome'], 'lista' => ['nome', 'dia_1', 'dia_2'], 'busca' => ['nome'], 'ordem' => 'id desc'],
+        'turmas' => ['tabela' => '104_turmas', 'titulo' => 'Turmas', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['nome'], 'lista' => ['nome', 'inicio', 'termino', 'faculdade'], 'busca' => ['nome'], 'filtros' => ['faculdade'], 'ordem' => 'inicio desc',
             'campos' => ['documentos' => ['tipo' => 'arquivos'], 'observacao' => ['tipo' => 'longo']], 'detalhe' => 'turma'],
-        'etapas_turmas' => ['tabela' => '104_etapas_turmas', 'titulo' => 'Etapas por turma', 'grupo' => 'Cursos', 'rotulo' => ['etapa_da_turma'], 'lista' => ['turma', 'etapa', 'etapa_da_turma', 'link_ead'], 'filtros' => ['turma', 'etapa'], 'busca' => ['etapa_da_turma'], 'ordem' => 'id desc', 'copiavel' => true,
+        'etapas_turmas' => ['tabela' => '104_etapas_turmas', 'titulo' => 'Etapas por turma', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['etapa_da_turma'], 'lista' => ['turma', 'etapa', 'etapa_da_turma', 'link_ead'], 'filtros' => ['turma', 'etapa'], 'busca' => ['etapa_da_turma'], 'ordem' => 'id desc', 'copiavel' => true,
             'campos' => ['link_ead' => ['tipo' => 'url'], 'link_zoom_dia_1' => ['tipo' => 'url'], 'link_zoom_dia_2' => ['tipo' => 'url']], 'acoes' => [['Gerar aulas', 'etapas_turmas.gerar']]],
-        'disciplinas' => ['tabela' => '104_disciplinas', 'titulo' => 'Disciplinas', 'grupo' => 'Cursos', 'rotulo' => ['nome'], 'lista' => ['nome', 'carga_horaria', 'professor'], 'busca' => ['nome']],
-        'turmas_disciplinas' => ['tabela' => '104_turmas_disciplinas', 'titulo' => 'Disciplinas por turma', 'grupo' => 'Cursos', 'rotulo' => ['id'], 'lista' => ['turma', 'disciplina', 'carga_horaria', 'professor'], 'filtros' => ['turma', 'disciplina'], 'ordem' => 'turma desc'],
-        'professores' => ['tabela' => '104_professores', 'titulo' => 'Professores', 'grupo' => 'Cursos', 'rotulo' => ['apelido'], 'lista' => ['apelido', 'pessoa', 'titulacao'], 'busca' => ['apelido', 'titulacao'], 'ordem' => 'apelido', 'campos' => ['documentos' => ['tipo' => 'arquivos']]],
-        'coordenadores' => ['tabela' => '104_coordenadores', 'titulo' => 'Coordenadores', 'grupo' => 'Cursos', 'rotulo' => ['apelido'], 'lista' => ['apelido', 'pessoa'], 'busca' => ['apelido']],
-        'alunos' => ['tabela' => '104_alunos', 'titulo' => 'Alunos por turma', 'grupo' => 'Cursos', 'rotulo' => ['id'], 'lista' => ['turma', 'aluno', 'status', 'tipo', 'diploma'], 'filtros' => ['turma', 'status'], 'ordem' => 'id desc', 'busca' => ['obs', 'titulo_tcc'],
+        'disciplinas' => ['tabela' => '104_disciplinas', 'titulo' => 'Disciplinas', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['nome'], 'lista' => ['nome', 'carga_horaria', 'professor'], 'busca' => ['nome']],
+        'turmas_disciplinas' => ['tabela' => '104_turmas_disciplinas', 'titulo' => 'Disciplinas por turma', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['id'], 'lista' => ['turma', 'disciplina', 'carga_horaria', 'professor'], 'filtros' => ['turma', 'disciplina'], 'ordem' => 'turma desc'],
+        'professores' => ['tabela' => '104_professores', 'titulo' => 'Professores', 'grupo' => 'Aulas e Professores', 'rotulo' => ['apelido'], 'lista' => ['apelido', 'pessoa', 'titulacao'], 'busca' => ['apelido', 'titulacao'], 'ordem' => 'apelido', 'campos' => ['documentos' => ['tipo' => 'arquivos']]],
+        'coordenadores' => ['tabela' => '104_coordenadores', 'titulo' => 'Coordenadores', 'grupo' => 'Aulas e Professores', 'rotulo' => ['apelido'], 'lista' => ['apelido', 'pessoa'], 'busca' => ['apelido']],
+        'alunos' => ['tabela' => '104_alunos', 'titulo' => 'Alunos por turma', 'grupo' => 'Alunos', 'rotulo' => ['id'], 'lista' => ['turma', 'aluno', 'status', 'tipo', 'diploma'], 'filtros' => ['turma', 'status'], 'ordem' => 'id desc', 'busca' => ['obs', 'titulo_tcc'],
             'campos' => ['status' => ['tipo' => 'sel', 'opcoes' => ['Ativo' => 'Ativo', 'Trancado' => 'Trancado', 'Cancelado' => 'Cancelado', 'Formado' => 'Formado']], 'documentos_recebidos' => ['tipo' => 'longo'], 'documentos_enviados' => ['tipo' => 'longo'], 'obs' => ['tipo' => 'longo'], 'data_inclusao' => ['ocultar' => true], 'data_alteracao' => ['ocultar' => true]]],
-        'matriculas' => ['tabela' => '104_matriculas', 'titulo' => 'Matrículas', 'grupo' => 'Cursos', 'rotulo' => ['id'], 'lista' => ['turma', 'aluno', 'tipo'], 'filtros' => ['turma'], 'ordem' => 'id desc', 'campos' => ['observacao' => ['tipo' => 'longo']]],
-        'horario_padrao' => ['tabela' => '104_horario_padrao', 'titulo' => 'Horários padrão', 'grupo' => 'Cursos', 'rotulo' => ['dia'], 'lista' => ['dia', 'inicio', 'termino'], 'ordem' => 'dia, inicio'],
-        'aulas' => ['tabela' => '104_cronograma', 'titulo' => 'Aulas (cronograma)', 'grupo' => 'Cursos', 'rotulo' => ['aula'], 'lista' => ['data', 'inicio', 'aula', 'turma', 'etapa', 'professor_1'], 'filtros' => ['turma', 'etapa', 'professor_1', 'sem_gravacao'], 'busca' => ['aula', 'link_para_aula'],
+        'matriculas' => ['tabela' => '104_matriculas', 'titulo' => 'Matrículas', 'grupo' => 'Alunos', 'rotulo' => ['id'], 'lista' => ['turma', 'aluno', 'tipo'], 'filtros' => ['turma'], 'ordem' => 'id desc', 'campos' => ['observacao' => ['tipo' => 'longo']]],
+        'horario_padrao' => ['tabela' => '104_horario_padrao', 'titulo' => 'Horários padrão', 'grupo' => 'Cursos e Turmas', 'rotulo' => ['dia'], 'lista' => ['dia', 'inicio', 'termino'], 'ordem' => 'dia, inicio'],
+        'aulas' => ['tabela' => '104_cronograma', 'titulo' => 'Aulas (cronograma)', 'grupo' => 'Aulas e Professores', 'rotulo' => ['aula'], 'lista' => ['data', 'inicio', 'aula', 'turma', 'etapa', 'professor_1'], 'filtros' => ['turma', 'etapa', 'professor_1', 'sem_gravacao'], 'busca' => ['aula', 'link_para_aula'],
             'ordem' => 'data desc, inicio desc', 'perfis' => $equipe, 'copiavel' => true, 'campos' => ['arquivos' => ['tipo' => 'arquivos'], 'link_para_aula' => ['tipo' => 'url'], 'sem_video' => ['tipo' => 'bool', 'obrigatorio' => false]]],
-        'turmas_notas' => ['tabela' => '104_turmas_notas', 'titulo' => 'Notas das turmas', 'grupo' => 'Cursos', 'rotulo' => ['id'], 'lista' => ['turma', 'disciplina', 'aluno', 'nota'], 'filtros' => ['turma', 'disciplina'], 'ordem' => 'id desc'],
-        'tipo_avaliacao' => ['tabela' => '104_tipo_avaliacao', 'titulo' => 'Tipos de avaliação', 'grupo' => 'Cursos', 'rotulo' => ['tipo'], 'lista' => ['tipo']],
-        'avaliacao_itens' => ['tabela' => '104_avaliacao_itens', 'titulo' => 'Itens de avaliação', 'grupo' => 'Cursos', 'rotulo' => ['descricao'], 'lista' => ['tipo_avaliacao', 'descricao'], 'filtros' => ['tipo_avaliacao']],
-        'avaliacao' => ['tabela' => '104_avaliacao', 'titulo' => 'Avaliações dos professores', 'grupo' => 'Cursos', 'rotulo' => ['id'], 'lista' => ['data_hora', 'turma', 'etapa', 'professor', 'item_avaliado', 'avaliacao'], 'filtros' => ['turma', 'professor'], 'ordem' => 'data_hora desc', 'somente_leitura' => true],
+        'turmas_notas' => ['tabela' => '104_turmas_notas', 'titulo' => 'Notas das turmas', 'grupo' => 'Alunos', 'rotulo' => ['id'], 'lista' => ['turma', 'disciplina', 'aluno', 'nota'], 'filtros' => ['turma', 'disciplina'], 'ordem' => 'id desc'],
+        'tipo_avaliacao' => ['tabela' => '104_tipo_avaliacao', 'titulo' => 'Tipos de avaliação', 'grupo' => 'Avaliações', 'rotulo' => ['tipo'], 'lista' => ['tipo']],
+        'avaliacao_itens' => ['tabela' => '104_avaliacao_itens', 'titulo' => 'Itens de avaliação', 'grupo' => 'Avaliações', 'rotulo' => ['descricao'], 'lista' => ['tipo_avaliacao', 'descricao'], 'filtros' => ['tipo_avaliacao']],
+        'avaliacao' => ['tabela' => '104_avaliacao', 'titulo' => 'Avaliações dos professores', 'grupo' => 'Avaliações', 'rotulo' => ['id'], 'lista' => ['data_hora', 'turma', 'etapa', 'professor', 'item_avaliado', 'avaliacao'], 'filtros' => ['turma', 'professor'], 'ordem' => 'data_hora desc', 'somente_leitura' => true],
 
         // ───────── Provas ─────────
         'questoes' => ['tabela' => '104_questoes', 'titulo' => 'Questões', 'grupo' => 'Provas', 'rotulo' => ['enunciado'], 'lista' => ['id', 'tipo', 'enunciado'], 'busca' => ['enunciado'], 'ordem' => 'id desc', 'grande' => true, 'perfis' => $equipe,
@@ -106,10 +122,10 @@ return [
             'campos' => ['tipo' => ['tipo' => 'sel', 'opcoes' => ['receita' => 'Receita', 'despesa' => 'Despesa', 'transferencia' => 'Transferência']], 'status' => ['tipo' => 'sel', 'opcoes' => ['pendente' => 'Pendente', 'pago' => 'Pago/Recebido', 'cancelado' => 'Cancelado']],
                 'frequencia' => ['tipo' => 'sel', 'opcoes' => ['' => '—', 'mensal' => 'Mensal', 'semanal' => 'Semanal', 'anual' => 'Anual']], 'tipo_recorrencia' => ['tipo' => 'sel', 'opcoes' => ['' => '—', 'fixa' => 'Fixa', 'parcelada' => 'Parcelada']],
                 'observacoes' => ['tipo' => 'longo'], 'created_at' => ['ocultar' => true], 'updated_at' => ['ocultar' => true], 'lancamento_pai_id' => ['ocultar' => true]]],
-        'centros_custo' => ['tabela' => '102_centro_de_custos', 'titulo' => 'Centros de custo', 'grupo' => 'Financeiro', 'rotulo' => ['descricao'], 'lista' => ['descricao'], 'busca' => ['descricao']],
-        'plano_contas' => ['tabela' => '102_plano_de_contas', 'titulo' => 'Plano de contas', 'grupo' => 'Financeiro', 'rotulo' => ['conta', 'descricao'], 'lista' => ['conta', 'descricao', 'tipo'], 'busca' => ['conta', 'descricao'], 'ordem' => 'conta'],
-        'diario' => ['tabela' => '102_diario', 'titulo' => 'Diário contábil', 'grupo' => 'Financeiro', 'rotulo' => ['historico'], 'lista' => ['data', 'centro_de_custos', 'debito', 'credito', 'historico', 'valor'], 'busca' => ['historico'], 'ordem' => 'data desc, id desc', 'filtros' => ['centro_de_custos']],
-        'lancamentos_recorrentes' => ['tabela' => '102_lancamentos_recorrentes', 'titulo' => 'Lançamentos recorrentes', 'grupo' => 'Financeiro', 'rotulo' => ['historico'], 'lista' => ['data', 'historico', 'debito', 'credito', 'valor', 'repeticoes'], 'busca' => ['historico'], 'ordem' => 'data desc'],
+        'centros_custo' => ['tabela' => '102_centro_de_custos', 'titulo' => 'Centros de custo', 'grupo' => 'Contabilidade', 'rotulo' => ['descricao'], 'lista' => ['descricao'], 'busca' => ['descricao']],
+        'plano_contas' => ['tabela' => '102_plano_de_contas', 'titulo' => 'Plano de contas', 'grupo' => 'Contabilidade', 'rotulo' => ['conta', 'descricao'], 'lista' => ['conta', 'descricao', 'tipo'], 'busca' => ['conta', 'descricao'], 'ordem' => 'conta'],
+        'diario' => ['tabela' => '102_diario', 'titulo' => 'Diário contábil', 'grupo' => 'Contabilidade', 'rotulo' => ['historico'], 'lista' => ['data', 'centro_de_custos', 'debito', 'credito', 'historico', 'valor'], 'busca' => ['historico'], 'ordem' => 'data desc, id desc', 'filtros' => ['centro_de_custos']],
+        'lancamentos_recorrentes' => ['tabela' => '102_lancamentos_recorrentes', 'titulo' => 'Lançamentos recorrentes', 'grupo' => 'Contabilidade', 'rotulo' => ['historico'], 'lista' => ['data', 'historico', 'debito', 'credito', 'valor', 'repeticoes'], 'busca' => ['historico'], 'ordem' => 'data desc'],
 
         // ───────── Marketing ─────────
         'mailling_lista' => ['tabela' => '101_mailling_lista', 'titulo' => 'Listas de mailling', 'grupo' => 'Marketing', 'rotulo' => ['nome_da_lista'], 'lista' => ['nome_da_lista'], 'campos' => ['sql' => ['tipo' => 'longo', 'rotulo' => 'Consulta SQL (apenas SELECT que retorne a coluna email)']], 'perfis' => ['SUPERADMIN']],

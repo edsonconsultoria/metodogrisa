@@ -41,8 +41,11 @@ class Modulos
     public static function menu(Pessoa $u): array
     {
         $saida = [];
+        $ordem = array_flip(config('modulos.ordem_menu', []));
+        $modulos = config('modulos.modulos');
+        uksort($modulos, fn ($a, $b) => ($ordem[$a] ?? 999) <=> ($ordem[$b] ?? 999));
         foreach (config('modulos.grupos') as $grupo) {
-            foreach (config('modulos.modulos') as $slug => $m) {
+            foreach ($modulos as $slug => $m) {
                 if (($m['grupo'] ?? '') === $grupo && self::permitido($u, $m) && self::tabelaExiste($m['tabela'])) {
                     $saida[$grupo][$slug] = $m['titulo'];
                 }
