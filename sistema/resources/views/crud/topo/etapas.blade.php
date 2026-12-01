@@ -1,1 +1,0 @@
-@if (auth()->user()->ehAdmin())<a href="{{ route('cronograma.importar') }}" class="rounded-full border border-navy px-5 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-white" title="Cria a etapa, o vínculo com as turmas e todas as aulas a partir do Word da coordenação">Importar cronograma do Word</a>@endif

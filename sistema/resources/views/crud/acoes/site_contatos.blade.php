@@ -1,2 +1,0 @@
-<form method="POST" action="{{ route('site.contato', $id) }}">@csrf<input type="hidden" name="acao" value="interessado"><button class="rounded-full border border-navy px-5 py-2 text-sm font-semibold text-navy">Virar interessado</button></form>
-<form method="POST" action="{{ route('site.contato', $id) }}">@csrf<input type="hidden" name="acao" value="atendido"><button class="rounded-full border border-emerald-600 px-5 py-2 text-sm font-semibold text-emerald-700">Marcar atendido</button></form>

@@ -1,1 +1,0 @@
-<form method="POST" action="{{ route('etapas_turmas.gerar', $id) }}" onsubmit="return confirm('Gerar as aulas desta etapa a partir dos horários padrão?')">@csrf<button class="rounded-full border border-navy px-5 py-2 text-sm font-semibold text-navy">Gerar aulas</button></form>
