@@ -33,14 +33,6 @@ function sidebar_group_open(array $modules): string
   <div class="sidebar-nav overflow-auto">
     <div class="sidebar-menu">
 
-      <!-- Dashboard (Single Link) -->
-      <div class="nav-item">
-        <a class="nav-link sidebar-home<?php echo sidebar_item_active('dashboard', 'index'); ?>" href="<?php echo $baseUrl; ?>index.php">
-          <i class="bi bi-speedometer2"></i>
-          <span>Visão geral</span>
-        </a>
-      </div>
-
       <?php if (current_user_is_at_least_admin()): ?>
         <details class="sidebar-menu-group"<?php echo sidebar_group_open(['pessoas', 'interessados', 'mailling', 'mailling_envios', 'mailling_lista', 'mailling_recebidos', 'mailling_contas']); ?>>
           <summary><i class="bi bi-people"></i><span>Pessoas</span></summary>
@@ -55,7 +47,17 @@ function sidebar_group_open(array $modules): string
             <a class="submenu-link<?php echo sidebar_item_active('mailling_contas'); ?>" href="<?php echo $baseUrl; ?>index.php?m=mailling_contas&a=list"><i class="bi bi-at"></i><span>Contas de e-mail</span></a>
           </div>
         </details>
+      <?php endif; ?>
 
+      <!-- Dashboard (Single Link) -->
+      <div class="nav-item">
+        <a class="nav-link sidebar-home<?php echo sidebar_item_active('dashboard', 'index'); ?>" href="<?php echo $baseUrl; ?>index.php">
+          <i class="bi bi-speedometer2"></i>
+          <span>Visão geral</span>
+        </a>
+      </div>
+
+      <?php if (current_user_is_at_least_admin()): ?>
         <details class="sidebar-menu-group"<?php echo sidebar_group_open(['financeiro', 'fin_contas', 'fin_categorias', 'fin_lancamentos_caixa']); ?>>
           <summary><i class="bi bi-wallet2"></i><span>Financeiro</span></summary>
           <div class="sidebar-menu-items">
