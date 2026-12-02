@@ -14,9 +14,9 @@
 
 ## Automação de Deploy FTP & Git Commit
 Sempre que qualquer arquivo for criado, alterado ou excluído no repositório:
-1. **FTP Upload**: Fazer upload/publicação dos arquivos modificados para produção via FTP usando o script de deploy:
-   - Comando: `python3 .agents/deploy.py --git` (ou arquivo específico: `python3 .agents/deploy.py path/to/file.php`).
+1. **FTP Upload**: Fazer upload/publicação dos arquivos de código/assets modificados para produção via FTP usando o script de deploy:
+   - Comando: `python3 .agents/deploy.py path/to/file.php` (ou `python3 .agents/deploy.py --git`).
    - Configuração de FTP obtida de `.vscode/sftp.json` (Host: `eadmetodogrisa.com.br`, caminho remoto: `/public_html`).
-   - Padrões ignorados (`.vscode`, `.git`, `.DS_Store`, `00`, `uploads`) são preservados.
+   - Padrões ignorados (`.vscode`, `.git`, `.DS_Store`, `00`, `uploads`) são preservados. Não publicar credenciais, `.env`, backups nem arquivos internos de orientação (`AGENTS.md`, `CLAUDE.md`, `.agents/*`) como conteúdo público.
    - Verificação de status code após deploy quando aplicável via `curl`.
-2. **Git Commit**: Realizar o commit de todos os arquivos modificados/adicionados no repositório Git com mensagem descritiva em português.
+2. **Git Commit e Push**: Adicionar somente os arquivos da tarefa (`git add <arquivos>`), realizar o commit no repositório Git com mensagem descritiva em português (`git commit -m "..."`) e enviar ao remoto (`git push`), preservando alterações preexistentes alheias à tarefa.
