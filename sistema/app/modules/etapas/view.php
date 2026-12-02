@@ -101,6 +101,15 @@ uasort($turmasCols, function ($a, $b) {
     return strcmp($a['nome'], $b['nome']);
 });
 $turmaIds = array_keys($turmasCols);
+
+// Encontro de cada turma nesta etapa (ex.: "19º encontro")
+$stmtEnc = $pdo->prepare("SELECT turma, etapa_da_turma FROM 104_etapas_turmas WHERE etapa = :etapa");
+$stmtEnc->execute([':etapa' => $id]);
+foreach ($stmtEnc->fetchAll(PDO::FETCH_ASSOC) as $enc) {
+    if (isset($turmasCols[$enc['turma']])) {
+        $turmasCols[$enc['turma']]['encontro'] = trim((string) $enc['etapa_da_turma']);
+    }
+}
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3 no-print">
@@ -168,7 +177,7 @@ $turmaIds = array_keys($turmasCols);
                                 <?php foreach ($turmasDia as $tid): ?>
                                     <?php $tc = $turmasCols[$tid]; ?>
                                     <th colspan="2" class="text-center">
-                                        <?php echo htmlspecialchars($tc['nome']); ?>
+                                        <?php echo htmlspecialchars($tc['nome']); ?><?php if (!empty($tc['encontro'])): ?> - <?php echo htmlspecialchars($tc['encontro']); ?><?php endif; ?>
                                     </th>
                                 <?php endforeach; ?>
                             </tr>
