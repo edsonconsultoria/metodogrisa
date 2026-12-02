@@ -15,3 +15,8 @@ check_schema.php
 .env
 .env.*
 .htpasswd
+
+# Backups gerados (nunca versionar)
+/app/storage/backups/*
+!/app/storage/backups/.htaccess
+!/app/storage/backups/index.html
