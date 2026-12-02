@@ -289,10 +289,15 @@ if (session_status() === PHP_SESSION_NONE) {
           if (sidebarMenu) {
             const groups = Array.from(sidebarMenu.querySelectorAll(':scope > details, :scope > .nav-item'));
             groups.sort(function (a, b) {
-              const aHome = Boolean(a.querySelector('.sidebar-home'));
-              const bHome = Boolean(b.querySelector('.sidebar-home'));
-              if (aHome) return -1;
-              if (bHome) return 1;
+              const rank = function (el) {
+                if (el.querySelector('.sidebar-home')) return 0;
+                const t = (el.querySelector('summary') || el).textContent.trim();
+                if (t === 'Pessoas') return 1;
+                if (t === 'Apoio') return 3;
+                return 2;
+              };
+              const dr = rank(a) - rank(b);
+              if (dr !== 0) return dr;
               return (a.textContent || '').trim().localeCompare(
                 (b.textContent || '').trim(),
                 'pt-BR',
