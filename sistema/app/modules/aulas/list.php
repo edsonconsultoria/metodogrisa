@@ -362,6 +362,64 @@ if ($turmaViewId > 0) {
                 </div>
             <?php endif; ?>
 
+            <?php if (!empty($aulasPorTurma[$turmaViewId])): ?>
+                <?php
+                // Opções da busca: etapas e professores presentes nesta turma
+                $buscaEtapas = [];
+                $buscaProfs  = [];
+                $bNum = 0;
+                foreach ($aulasPorTurma[$turmaViewId] as $bEid => $bGrp) {
+                    $bNum++;
+                    $rotulo = $bGrp['etapa_da_turma'] ?: 'Etapa ' . sprintf('%02d', $bNum);
+                    $buscaEtapas[(int) $bEid] = $rotulo . ' — ' . $bGrp['etapa_nome'];
+                    foreach ($bGrp['aulas'] as $bAula) {
+                        foreach (['prof1_apelido', 'prof2_apelido', 'prof3_apelido', 'prof4_apelido'] as $bk) {
+                            $nomeProf = trim((string) ($bAula[$bk] ?? ''));
+                            if ($nomeProf !== '') {
+                                $buscaProfs[mb_strtolower($nomeProf, 'UTF-8')] = $nomeProf;
+                            }
+                        }
+                    }
+                }
+                natcasesort($buscaProfs);
+                ?>
+                <!-- Busca por etapa, professor e aula -->
+                <div class="mg-aulas-busca mb-4 bg-white p-3 rounded border shadow-sm" id="mg-aulas-busca">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label for="mg-busca-etapa" class="form-label small fw-semibold mb-1"><i class="bi bi-layers me-1"></i>Etapa</label>
+                            <select id="mg-busca-etapa" class="form-select form-select-sm">
+                                <option value="">Todas as etapas</option>
+                                <?php foreach ($buscaEtapas as $bEid => $bLabel): ?>
+                                    <option value="<?php echo (int) $bEid; ?>"><?php echo htmlspecialchars($bLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="mg-busca-prof" class="form-label small fw-semibold mb-1"><i class="bi bi-person me-1"></i>Professor</label>
+                            <select id="mg-busca-prof" class="form-select form-select-sm">
+                                <option value="">Todos os professores</option>
+                                <?php foreach ($buscaProfs as $bKey => $bNome): ?>
+                                    <option value="<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($bNome, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="mg-busca-aula" class="form-label small fw-semibold mb-1"><i class="bi bi-search me-1"></i>Aula</label>
+                            <input type="search" id="mg-busca-aula" class="form-control form-control-sm" placeholder="Nome da aula..." autocomplete="off" maxlength="100">
+                        </div>
+                        <div class="col-12 col-md-2 d-grid">
+                            <button type="button" id="mg-busca-limpar" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i>Limpar</button>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-2" id="mg-busca-resultado" aria-live="polite"></div>
+                </div>
+                <div class="mg-empty-section border rounded bg-white py-5 shadow-sm text-center mb-4 d-none" id="mg-busca-vazio">
+                    <i class="bi bi-search text-muted display-5 d-block mb-3"></i>
+                    <p class="text-muted mb-0">Nenhuma aula encontrada para os filtros informados.</p>
+                </div>
+            <?php endif; ?>
+
             <?php 
             $turmaDocs = [];
             if (!empty($turmaViewInfo['documentos'])) {
@@ -421,7 +479,7 @@ if ($turmaViewId > 0) {
                         $aulasPorData[$dataKey][] = $aula;
                     }
                     ?>
-                    <div class="mg-etapa-block mb-5 p-4 rounded bg-light border shadow-sm" id="etapa-block-<?php echo $eid; ?>" style="scroll-margin-top: 20px;">
+                    <div class="mg-etapa-block mb-5 p-4 rounded bg-light border shadow-sm" id="etapa-block-<?php echo $eid; ?>" data-etapa-id="<?php echo (int) $eid; ?>" style="scroll-margin-top: 20px;">
                         <!-- Cabeçalho da Etapa (Etapa, Nome e Mês por cima) -->
                         <div class="mg-etapa-header-section mb-4 pb-2 border-bottom">
                             <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
@@ -474,7 +532,15 @@ if ($turmaViewId > 0) {
                                             $temVideo    = !$semVideo && !empty($aula['link_para_aula']);
                                             $aulaSlug    = addslashes(htmlspecialchars_decode($aula['aula']));
                                             ?>
-                                            <li class="mg-activity">
+                                            <?php
+                                            $liProfs = [];
+                                            foreach (['prof1_apelido', 'prof2_apelido', 'prof3_apelido', 'prof4_apelido'] as $lk) {
+                                                if (!empty($aula[$lk])) $liProfs[] = mb_strtolower(trim((string) $aula[$lk]), 'UTF-8');
+                                            }
+                                            ?>
+                                            <li class="mg-activity"
+                                                data-busca-profs="<?php echo htmlspecialchars('|' . implode('|', $liProfs) . '|', ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-busca-aula="<?php echo htmlspecialchars(mb_strtolower((string) $aula['aula'], 'UTF-8'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <div class="mg-activity__icon <?php echo $temVideo ? 'mg-activity__icon--video' : 'mg-activity__icon--pending'; ?>"
                                                      <?php if ($embedUrl): ?>onclick="mgAbrirVideo('<?php echo addslashes($embedUrl); ?>', '<?php echo $aulaSlug; ?>')" style="cursor:pointer;"<?php endif; ?>>
                                                     <?php if ($temVideo): ?>
@@ -819,6 +885,73 @@ function mgAbrirVideo(embedUrl, titulo) {
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     modal.show();
 }
+
+// Busca de aulas na visão da turma (etapa, professor, aula)
+document.addEventListener('DOMContentLoaded', function () {
+    const box = document.getElementById('mg-aulas-busca');
+    if (!box) return;
+    const selEtapa = document.getElementById('mg-busca-etapa');
+    const selProf  = document.getElementById('mg-busca-prof');
+    const inpAula  = document.getElementById('mg-busca-aula');
+    const btnLimpar = document.getElementById('mg-busca-limpar');
+    const resultado = document.getElementById('mg-busca-resultado');
+    const vazio = document.getElementById('mg-busca-vazio');
+    const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('busca_etapa')) selEtapa.value = params.get('busca_etapa');
+    if (params.get('busca_prof')) selProf.value = params.get('busca_prof');
+    if (params.get('busca_aula')) inpAula.value = params.get('busca_aula');
+
+    function aplicar() {
+        const etapa = selEtapa.value;
+        const prof = selProf.value;
+        const termo = norm(inpAula.value);
+        const ativo = etapa !== '' || prof !== '' || termo !== '';
+        let total = 0;
+
+        document.querySelectorAll('.mg-etapa-block').forEach(function (bloco) {
+            let visiveisEtapa = 0;
+            const etapaOk = etapa === '' || bloco.dataset.etapaId === etapa;
+            bloco.querySelectorAll('.mg-data-group').forEach(function (grupo) {
+                let visiveisData = 0;
+                grupo.querySelectorAll('li.mg-activity').forEach(function (li) {
+                    const ok = etapaOk
+                        && (prof === '' || (li.dataset.buscaProfs || '').indexOf('|' + prof + '|') !== -1)
+                        && (termo === '' || norm(li.dataset.buscaAula).indexOf(termo) !== -1);
+                    li.classList.toggle('d-none', !ok);
+                    if (ok) visiveisData++;
+                });
+                grupo.classList.toggle('d-none', visiveisData === 0);
+                visiveisEtapa += visiveisData;
+            });
+            bloco.classList.toggle('d-none', visiveisEtapa === 0);
+            total += visiveisEtapa;
+        });
+
+        resultado.textContent = ativo ? total + (total === 1 ? ' aula encontrada' : ' aulas encontradas') : '';
+        vazio.classList.toggle('d-none', !(ativo && total === 0));
+
+        // Mantém os filtros na URL (sem recarregar)
+        const url = new URL(window.location.href);
+        ['busca_etapa', 'busca_prof', 'busca_aula'].forEach(k => url.searchParams.delete(k));
+        if (etapa) url.searchParams.set('busca_etapa', etapa);
+        if (prof) url.searchParams.set('busca_prof', prof);
+        if (inpAula.value.trim()) url.searchParams.set('busca_aula', inpAula.value.trim());
+        history.replaceState(null, '', url.toString());
+    }
+
+    let t;
+    selEtapa.addEventListener('change', aplicar);
+    selProf.addEventListener('change', aplicar);
+    inpAula.addEventListener('input', function () { clearTimeout(t); t = setTimeout(aplicar, 200); });
+    btnLimpar.addEventListener('click', function () {
+        selEtapa.value = ''; selProf.value = ''; inpAula.value = '';
+        aplicar();
+        inpAula.focus();
+    });
+    aplicar();
+});
 
 document.addEventListener('DOMContentLoaded', function () {
     const mgModal = document.getElementById('mgVideoModal');
