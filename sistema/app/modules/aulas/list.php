@@ -249,6 +249,7 @@ if (!empty($turmasPainel)) {
             c.id, c.aula, c.data, c.inicio, c.termino,
             c.link_para_aula, c.arquivos, c.sem_video,
             c.turma, c.etapa,
+            c.professor_1, c.professor_2,
             e.nome AS etapa_nome,
             e.id   AS etapa_id,
             et.etapa_da_turma AS etapa_custom,
