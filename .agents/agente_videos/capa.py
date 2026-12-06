@@ -1,9 +1,9 @@
 """Gera a capa (thumbnail 1280x720) das aulas do Método Grisa para o YouTube.
 
 Uso:
-    python3 -I capa_aula.py <saida.jpg> "<Título da aula>" "<Prof. Nome>" "<linha de detalhe>"
+    python3 -I capa.py <saida.jpg> "<Título da aula>" "<Prof. Nome>" "<linha de detalhe>"
 Exemplo:
-    python3 -I capa_aula.py capa.jpg "A Mente Decodificada – Parte 1" "Prof. André Pércia" "Turmas 2025 e 2026 • Etapa 12/2026"
+    python3 -I capa.py capa.jpg "A Mente Decodificada – Parte 1" "Prof. André Pércia" "Turmas 2025 e 2026 • Etapa 12/2026"
 
 Requer Pillow (pip install pillow). Usa o logo sistema/assets/img/android-chrome-512x512.png
 e as fontes do macOS (Georgia Bold e Avenir Next).
@@ -15,17 +15,23 @@ import textwrap
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-LOGO = os.path.join(RAIZ, "sistema", "assets", "img", "android-chrome-512x512.png")
+LOGO = os.environ.get("MG_LOGO") or os.path.join(RAIZ, "sistema", "assets", "img", "android-chrome-512x512.png")
 W, H = 1280, 720
 GOLD = (212, 175, 55)
 GOLD_L = (240, 214, 130)
 WHITE = (245, 242, 235)
-SANS = "/System/Library/Fonts/Avenir Next.ttc"
-SERIF = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
+SANS = os.environ.get("MG_FONT_SANS", "/System/Library/Fonts/Avenir Next.ttc")
+SERIF = os.environ.get("MG_FONT_SERIF", "/System/Library/Fonts/Supplemental/Georgia Bold.ttf")
 
 
 def font(path, size, idx=0):
-    return ImageFont.truetype(path, size, index=idx)
+    try:
+        return ImageFont.truetype(path, size, index=idx)
+    except OSError:  # fora do macOS: tenta DejaVu e, por fim, a fonte padrão
+        try:
+            return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+        except OSError:
+            return ImageFont.load_default(size)
 
 
 def make(out, titulo, prof, linha):

@@ -1,5 +1,7 @@
 # Prompt: editar e publicar gravações das aulas (Zoom → YouTube → sistema)
 
+> Versão automatizada e independente de IA: `.agents/agente_videos/AGENTE.md` (use-a de preferência).
+
 Copie o bloco abaixo, preencha os campos entre `< >` e envie ao Claude Code nesta pasta do projeto.
 
 ---
@@ -53,7 +55,7 @@ Siga exatamente o fluxo descrito em .agents/prompts/editar_videos_aulas.md (seç
 
 ### 5. Capa (thumbnail)
 - O Python do sistema não tem Pillow: crie um venv na scratchpad (`python3 -m venv v && v/bin/pip install pillow faster-whisper`).
-- `v/bin/python -I .agents/tools/capa_aula.py <saida.jpg> "<Título>" "Prof. <Nome>" "<Turma • Etapa NN/AAAA>"`
+- `v/bin/python -I .agents/agente_videos/capa.py <saida.jpg> "<Título>" "Prof. <Nome>" "<Turma • Etapa NN/AAAA>"`
   (1280×720, fundo escuro, logo do Método Grisa, título em dourado/branco).
 - Salve a capa em `~/Downloads/Etapa_<NNAAAA>_editadas/Capa-<...>.jpg` e uma cópia na scratchpad
   (o upload pelo Chrome só aceita arquivos da scratchpad).
