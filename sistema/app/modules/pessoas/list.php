@@ -295,6 +295,7 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 
 $pessoas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$podeRedefinirSenhaAdministrativa = current_user_is_superadmin();
 
 $pessoaIds = array_values(array_filter(array_unique(array_map(static function ($row) {
   return isset($row['id']) ? (int) $row['id'] : null;
@@ -571,6 +572,10 @@ $calculateAge = function (?string $value): ?int {
                     <div class="pessoas-actions d-flex gap-1 align-items-center">
                       <?php
                       $pessoaId = (int) $p['id'];
+                      $canSendPassword = (int) $p['eh_usuario'] === 1
+                        && trim((string) $p['login']) !== ''
+                        && ($podeRedefinirSenhaAdministrativa
+                          || !in_array(strtoupper((string) $p['perfil']), ['ADMIN', 'SUPERADMIN'], true));
                       ?>
                       <a class="action-btn action-btn--ver"
                         href="<?php echo list_state_action_url('pessoas', 'view', ['id' => $pessoaId]); ?>" title="Ver"
@@ -582,36 +587,39 @@ $calculateAge = function (?string $value): ?int {
                         data-bs-toggle="tooltip">
                         <i class="bi bi-pencil"></i>
                       </a>
-                      <?php if (!$usuarioFiltro): ?>
+                      <?php if (!$usuarioFiltro || $canSendPassword): ?>
                         <div class="dropend">
                           <a href="javascript:void(0)" class="action-btn action-btn--mais" data-bs-toggle="dropdown"
                             aria-expanded="false" title="Mais ações">
                             <i class="bi bi-three-dots-vertical"></i>
                           </a>
                           <ul class="dropdown-menu action-kebab-menu">
-                            <li><a class="dropdown-item"
-                                href="<?php echo list_state_action_url('pessoas', 'form_copy', ['id' => $pessoaId]); ?>"><i
-                                    class="bi bi-files text-secondary"></i> Copiar</a></li>
-                            <?php if ($mapsUrl !== ''): ?>
-                              <li><a class="dropdown-item" href="<?php echo htmlspecialchars($mapsUrl); ?>" target="_blank"
-                                  rel="noopener"><i class="bi bi-geo-alt text-primary"></i> Mapa</a></li>
+                            <?php if ($canSendPassword): ?>
+                              <li>
+                                <form method="post" action="?m=pessoas&amp;a=send_password" target="_blank"
+                                  rel="noopener noreferrer"
+                                  onsubmit="return confirm('Gerar uma nova senha para esta pessoa e abrir o WhatsApp? A senha atual deixará de funcionar.');">
+                                  <?php echo csrf_field(); ?>
+                                  <input type="hidden" name="id" value="<?php echo $pessoaId; ?>">
+                                  <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-whatsapp text-success"></i> Mandar senha do EAD
+                                  </button>
+                                </form>
+                              </li>
                             <?php endif; ?>
-                            <li><a class="dropdown-item"
-                                href="<?php echo list_state_action_url('pessoas', 'delete', ['id' => $pessoaId]); ?>"
-                                onclick="return confirm('Confirma excluir esta pessoa?');"><i
-                                    class="bi bi-trash text-danger"></i> Excluir</a></li>
-                          </ul>
-                        </div>
-                      <?php else: ?>
-                        <div class="dropend">
-                          <a href="javascript:void(0)" class="action-btn action-btn--mais" data-bs-toggle="dropdown"
-                            aria-expanded="false" title="Mais ações">
-                            <i class="bi bi-three-dots-vertical"></i>
-                          </a>
-                          <ul class="dropdown-menu action-kebab-menu">
-                            <li><a class="dropdown-item"
-                                href="<?php echo list_state_action_url('pessoas', 'send_password', ['id' => $pessoaId]); ?>"><i
-                                    class="bi bi-whatsapp text-success"></i> Mandar Senha</a></li>
+                            <?php if (!$usuarioFiltro): ?>
+                              <li><a class="dropdown-item"
+                                  href="<?php echo list_state_action_url('pessoas', 'form_copy', ['id' => $pessoaId]); ?>"><i
+                                      class="bi bi-files text-secondary"></i> Copiar</a></li>
+                              <?php if ($mapsUrl !== ''): ?>
+                                <li><a class="dropdown-item" href="<?php echo htmlspecialchars($mapsUrl); ?>" target="_blank"
+                                    rel="noopener"><i class="bi bi-geo-alt text-primary"></i> Mapa</a></li>
+                              <?php endif; ?>
+                              <li><a class="dropdown-item"
+                                  href="<?php echo list_state_action_url('pessoas', 'delete', ['id' => $pessoaId]); ?>"
+                                  onclick="return confirm('Confirma excluir esta pessoa?');"><i
+                                      class="bi bi-trash text-danger"></i> Excluir</a></li>
+                            <?php endif; ?>
                           </ul>
                         </div>
                       <?php endif; ?>
