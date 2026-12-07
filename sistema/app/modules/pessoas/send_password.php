@@ -1,107 +1,62 @@
 <?php
+// app/modules/pessoas/send_password.php
 
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../core/services/PessoaSenhaEadService.php';
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
+header('X-Content-Type-Options: nosniff');
+
+$renderError = static function (int $statusCode, string $mensagem): void {
+    http_response_code($statusCode);
+    header('Content-Type: text/html; charset=UTF-8');
+    $textoSeguro = htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8');
+    echo '<!DOCTYPE html>'
+        . '<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>Mandar senha do EAD</title>'
+        . '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">'
+        . '</head><body class="bg-light d-flex align-items-center justify-content-center p-3" style="min-height:100vh;">'
+        . '<div class="card shadow-sm border-0" style="max-width:480px;width:100%;">'
+        . '<div class="card-body p-4 text-center">'
+        . '<h5 class="card-title text-danger mb-3">Não foi possível enviar a senha</h5>'
+        . '<p class="card-text text-muted mb-4">' . $textoSeguro . '</p>'
+        . '<button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.close();">Fechar</button>'
+        . '</div></div></body></html>';
+    exit;
+};
 
 if (!current_user_is_at_least_admin()) {
-    http_response_code(403);
-    exit('Acesso negado.');
+    $renderError(403, 'Acesso negado.');
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
-    http_response_code(405);
-    exit('Use a ação Mandar senha do EAD no cadastro da pessoa.');
+    $renderError(405, 'Use a ação Mandar senha do EAD na listagem de pessoas.');
 }
 
 csrf_verify();
 
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($id === false) {
-    http_response_code(400);
-    exit('Cadastro inválido.');
+    $renderError(400, 'Cadastro inválido.');
 }
 
 try {
-    $stmt = $pdo->prepare(
-        'SELECT nome, login, fone_1, fone_3, perfil, senha_hash
-         FROM 101_pessoas WHERE id = :id AND eh_usuario = 1'
-    );
-    $stmt->execute([':id' => $id]);
-    $pessoa = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$pessoa || trim((string) $pessoa['login']) === '') {
-        http_response_code(404);
-        exit('Este cadastro não tem um usuário do EAD com login.');
-    }
-
-    if (!current_user_is_superadmin()
-        && in_array(strtoupper((string) $pessoa['perfil']), ['ADMIN', 'SUPERADMIN'], true)) {
-        http_response_code(403);
-        exit('Apenas um superadministrador pode redefinir a senha de uma conta administrativa.');
-    }
-
-    $telefone = '';
-    foreach ([$pessoa['fone_3'], $pessoa['fone_1']] as $candidato) {
-        $numero = preg_replace('/\D/', '', (string) $candidato);
-        if (strlen($numero) === 10 || strlen($numero) === 11) {
-            $numero = '55' . $numero;
-        }
-        if (preg_match('/^[1-9][0-9]{11,14}$/D', $numero)) {
-            $telefone = $numero;
-            break;
-        }
-    }
-    if ($telefone === '') {
-        http_response_code(422);
-        exit('Cadastre um número de WhatsApp válido antes de gerar a senha.');
-    }
-
-    $alfanumericos = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    do {
-        $senha = '';
-        for ($i = 0; $i < 6; $i++) {
-            $senha .= $alfanumericos[random_int(0, strlen($alfanumericos) - 1)];
-        }
-    } while (!preg_match('/[a-z]/i', $senha) || !preg_match('/[0-9]/', $senha));
-
-    $stmt = $pdo->prepare(
-        'UPDATE 101_pessoas SET senha_hash = :hash, alteracao = NOW()
-         WHERE id = :id AND eh_usuario = 1 AND senha_hash <=> :hash_anterior
-           AND login = :login AND perfil <=> :perfil
-           AND fone_1 <=> :fone_1 AND fone_3 <=> :fone_3'
-    );
-    $stmt->execute([
-        ':hash' => password_hash($senha, PASSWORD_DEFAULT),
-        ':id' => $id,
-        ':hash_anterior' => $pessoa['senha_hash'],
-        ':login' => $pessoa['login'],
-        ':perfil' => $pessoa['perfil'],
-        ':fone_1' => $pessoa['fone_1'],
-        ':fone_3' => $pessoa['fone_3'],
-    ]);
-    if ($stmt->rowCount() !== 1) {
-        http_response_code(409);
-        exit('O cadastro foi alterado. Confira os dados e tente novamente.');
-    }
+    $service = new PessoaSenhaEadService($pdo);
+    $resultado = $service->redefinirEPrepararWhatsApp((int) $id, current_user_is_superadmin());
+} catch (PessoaSenhaEadException $e) {
+    $renderError($e->getHttpStatus(), $e->getMessage());
 } catch (Throwable $e) {
-    http_response_code(500);
-    exit('Não foi possível redefinir a senha do EAD.');
+    error_log('Erro ao redefinir senha do EAD (Pessoa ID ' . $id . '): ' . $e->getMessage());
+    $renderError(500, 'Não foi possível redefinir a senha do EAD.');
 }
 
 try {
-    log_event($pdo, 'pessoas', 'ALTERACAO', 'Senha do EAD redefinida para WhatsApp. Pessoa ID ' . $id);
+    log_event($pdo, 'pessoas', 'ALTERACAO', 'Senha do EAD redefinida para WhatsApp. Pessoa ID ' . $resultado['id']);
 } catch (Throwable $e) {
-    error_log('Falha ao registrar redefinição de senha do EAD.');
+    error_log('Falha ao registrar log de redefinição de senha do EAD.');
 }
 
-$mensagem = 'Olá, ' . $pessoa['nome'] . "! Seguem seus dados de acesso ao EAD do Método Grisa:\n\n"
-    . "https://eadmetodogrisa.com.br/\n"
-    . 'Login: ' . $pessoa['login'] . "\n"
-    . 'Nova senha: ' . $senha . "\n\n"
-    . 'Troque a senha após entrar na plataforma.';
-
-header('Location: https://wa.me/' . $telefone . '?text=' . rawurlencode($mensagem), true, 303);
+header('Location: ' . $resultado['whatsapp_url'], true, 303);
 exit;

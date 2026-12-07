@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 // app/modules/pessoas/list.php
 
 require_once __DIR__ . '/../../config/config.php'; // aqui vem $pdo
+require_once __DIR__ . '/../../core/services/PessoaSenhaEadService.php';
 
 if (!current_user_is_at_least_admin()) {
   echo '<div class="alert alert-danger mt-3">Acesso negado. Apenas administradores podem acessar este módulo.</div>';
@@ -393,13 +394,15 @@ $calculateAge = function (?string $value): ?int {
   }
 
   .action-btn--whatsapp {
-    border: none !important;
     color: #25D366 !important;
-    background-color: transparent !important;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
   }
 
   .action-btn--whatsapp:hover {
     background-color: #25D366 !important;
+    border-color: #25D366 !important;
     color: white !important;
   }
 </style>
@@ -572,10 +575,7 @@ $calculateAge = function (?string $value): ?int {
                     <div class="pessoas-actions d-flex gap-1 align-items-center">
                       <?php
                       $pessoaId = (int) $p['id'];
-                      $canSendPassword = (int) $p['eh_usuario'] === 1
-                        && trim((string) $p['login']) !== ''
-                        && ($podeRedefinirSenhaAdministrativa
-                          || !in_array(strtoupper((string) $p['perfil']), ['ADMIN', 'SUPERADMIN'], true));
+                      $canSendPassword = PessoaSenhaEadService::podeRedefinirNaLista($p, $podeRedefinirSenhaAdministrativa);
                       ?>
                       <a class="action-btn action-btn--ver"
                         href="<?php echo list_state_action_url('pessoas', 'view', ['id' => $pessoaId]); ?>" title="Ver"
@@ -587,6 +587,19 @@ $calculateAge = function (?string $value): ?int {
                         data-bs-toggle="tooltip">
                         <i class="bi bi-pencil"></i>
                       </a>
+                      <?php if ($canSendPassword): ?>
+                        <form method="post" action="?m=pessoas&amp;a=send_password" target="_blank"
+                          rel="noopener noreferrer" class="d-inline m-0 p-0"
+                          onsubmit="return confirm('Gerar uma nova senha de 6 caracteres (letras e números) para eadmetodogrisa.com.br e abrir o WhatsApp? A senha atual deixará de funcionar.');">
+                          <?php echo csrf_field(); ?>
+                          <input type="hidden" name="id" value="<?php echo $pessoaId; ?>">
+                          <button type="submit" class="action-btn action-btn--whatsapp"
+                            title="Mandar senha para eadmetodogrisa.com.br via WhatsApp" data-bs-toggle="tooltip"
+                            aria-label="Mandar senha para eadmetodogrisa.com.br via WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                          </button>
+                        </form>
+                      <?php endif; ?>
                       <?php if (!$usuarioFiltro || $canSendPassword): ?>
                         <div class="dropend">
                           <a href="javascript:void(0)" class="action-btn action-btn--mais" data-bs-toggle="dropdown"
@@ -598,11 +611,11 @@ $calculateAge = function (?string $value): ?int {
                               <li>
                                 <form method="post" action="?m=pessoas&amp;a=send_password" target="_blank"
                                   rel="noopener noreferrer"
-                                  onsubmit="return confirm('Gerar uma nova senha para esta pessoa e abrir o WhatsApp? A senha atual deixará de funcionar.');">
+                                  onsubmit="return confirm('Gerar uma nova senha de 6 caracteres (letras e números) para eadmetodogrisa.com.br e abrir o WhatsApp? A senha atual deixará de funcionar.');">
                                   <?php echo csrf_field(); ?>
                                   <input type="hidden" name="id" value="<?php echo $pessoaId; ?>">
                                   <button type="submit" class="dropdown-item">
-                                    <i class="bi bi-whatsapp text-success"></i> Mandar senha do EAD
+                                    <i class="bi bi-whatsapp text-success"></i> Mandar senha do EAD (WhatsApp)
                                   </button>
                                 </form>
                               </li>
