@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/provas/view.php
 
 $_TABLE = '104_provas';
@@ -114,7 +115,7 @@ unset($q);
                     </div>
                     <div class="card-body">
                         <div class="enunciado-view mb-4 p-3 bg-light rounded border-start border-4 border-primary">
-                            <?php echo $q['enunciado']; ?>
+                            <?php echo html_seguro($q['enunciado']); ?>
                         </div>
 
                         <div class="row g-3">
@@ -135,7 +136,7 @@ unset($q);
                                                 </span>
                                             </div>
                                             <div class="flex-grow-1 pt-1">
-                                                <?php echo $opt['resposta']; ?>
+                                                <?php echo html_seguro($opt['resposta']); ?>
                                             </div>
                                             <?php if ($isCorreta): ?>
                                                 <div class="ms-auto ps-3 d-flex align-items-center">

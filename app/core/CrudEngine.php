@@ -320,7 +320,14 @@ class CrudEngine
             $sql = "SELECT `id`, `$label` as label FROM `$table` ORDER BY `$label`";
             try {
                 $stmt = $this->pdo->query($sql);
-                $options[$field] = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+                $options[$field] = array_map(function ($l) {
+                    $l = (string) $l;
+                    if (strpos($l, '<') === false) {
+                        return $l;
+                    }
+                    $t = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($l), ENT_QUOTES, 'UTF-8')));
+                    return mb_strlen($t) > 150 ? mb_substr($t, 0, 147) . '...' : $t;
+                }, $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
             } catch (Exception $e) {
                 $options[$field] = [];
             }

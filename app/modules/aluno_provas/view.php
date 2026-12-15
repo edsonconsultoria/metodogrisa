@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/aluno_provas/view.php
 $user = current_user();
 $alunoId = $user['id'];
@@ -120,7 +121,7 @@ if ($isAdmin) {
                         </div>
                         <div class="card-body p-4">
                             <div class="enunciado mb-4 lh-base" style="font-size: 1.1rem;">
-                                <?php echo $q['enunciado']; ?>
+                                <?php echo html_seguro($q['enunciado']); ?>
                             </div>
                             
                             <div class="options-group">
@@ -136,7 +137,7 @@ if ($isAdmin) {
                                         </div>
                                         <label class="d-flex align-items-center p-3 flex-grow-1 m-0" for="s<?php echo $i; ?>_q<?php echo $q['id']; ?>_opt<?php echo $opt['id']; ?>" style="cursor: pointer;">
                                             <span class="option-letter me-3 fw-bold"><?php echo chr(65 + $j); ?>)</span>
-                                            <div class="option-text flex-grow-1"><?php echo $opt['resposta']; ?></div>
+                                            <div class="option-text flex-grow-1"><?php echo html_seguro($opt['resposta']); ?></div>
                                         </label>
                                     </div>
                                 <?php endforeach; ?>

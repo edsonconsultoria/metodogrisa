@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/aluno_provas/result.php
 // Este arquivo é incluído por view.php quando a prova já foi concluída.
 
@@ -145,7 +146,7 @@ $mostrar_correcao = ($agora > $termino_prova);
             </div>
             <div class="card-body">
                 <div class="enunciado mb-4 p-3 bg-light rounded">
-                    <?php echo $q['enunciado']; ?>
+                    <?php echo html_seguro($q['enunciado']); ?>
                 </div>
 
                 <div class="row g-2">
@@ -183,7 +184,7 @@ $mostrar_correcao = ($agora > $termino_prova);
                                     class="badge <?php echo $mostrar_correcao && ($isCorreta || ($isEscolhida && !$isCorreta)) ? ($isCorreta ? 'bg-success' : 'bg-danger') : ($isEscolhida ? 'bg-primary' : 'bg-secondary'); ?> rounded-pill me-3">
                                     <?php echo chr(65 + $j); ?>
                                 </span>
-                                <div class="<?php echo $textClass; ?>"><?php echo $opt['resposta']; ?></div>
+                                <div class="<?php echo $textClass; ?>"><?php echo html_seguro($opt['resposta']); ?></div>
                                 <?php echo $icon; ?>
                                 <?php if ($isEscolhida): ?>
                                     <span class="ms-2 badge border border-primary text-primary small">Sua Escolha</span>

@@ -218,6 +218,11 @@ if (isset($routes[$module]) && in_array($action, $routes[$module], true)) {
             $contentFile = __DIR__ . "/app/modules/generic/{$action}.php";
             // Export variables for the generic module
             $_TABLE = $module;
+            // Tabelas com módulo próprio (configura campos HTML, lookups e telas extras sobre o genérico)
+            $modulosProprios = ['104_questoes' => 'questoes', '104_questoes_opcoes' => 'questoes_opcoes'];
+            if (isset($modulosProprios[$module]) && is_file(__DIR__ . "/app/modules/{$modulosProprios[$module]}/{$action}.php")) {
+                $contentFile = __DIR__ . "/app/modules/{$modulosProprios[$module]}/{$action}.php";
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/generic/view.php
 
 require_once __DIR__ . '/../../core/CrudEngine.php';
@@ -65,7 +66,7 @@ $baseHref = BASE_URL . 'index.php';
                     } elseif ($info['type'] === 'textarea') {
                         $isHtml = isset($_HTML_FIELDS) && in_array($col, $_HTML_FIELDS);
                         if ($isHtml) {
-                            echo $val; // Render HTML
+                            echo html_seguro((string) $val); // HTML limpo
                         } else {
                             echo nl2br(htmlspecialchars($val));
                         }

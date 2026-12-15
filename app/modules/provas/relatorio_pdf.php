@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/provas/relatorio_pdf.php
 
 use Dompdf\Dompdf;
@@ -46,7 +47,7 @@ foreach ($questoes as $i => $q) {
         
         $opcoesHtml .= "
             <div style='margin-bottom: 8px; padding: 10px; border-radius: 4px; $style'>
-                <strong>$char)</strong> " . $opt['resposta'] . "
+                <strong>$char)</strong> " . html_seguro($opt['resposta']) . "
                 " . ($isCorreta ? " <span style='float: right; font-weight: bold; font-size: 10px;'>[CORRETA]</span>" : "") . "
             </div>
         ";
@@ -58,7 +59,7 @@ foreach ($questoes as $i => $q) {
                 <strong style='font-size: 14px;'>QUESTÃO " . ($i + 1) . "</strong>
             </div>
             <div style='margin-bottom: 15px; line-height: 1.5;'>
-                {$q['enunciado']}
+                " . html_seguro($q['enunciado']) . "
             </div>
             <div>
                 $opcoesHtml

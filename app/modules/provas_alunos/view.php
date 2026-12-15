@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 // app/modules/provas_alunos/view.php
 
 $pa_id = $_GET['id'] ?? null;
@@ -173,7 +174,7 @@ $desempenho = $total > 0 ? round(($acertos / $total) * 100) : 0;
             </div>
             <div class="card-body">
                 <div class="enunciado mb-4 p-3 bg-light rounded border-start border-4 border-primary">
-                    <?php echo $q['enunciado']; ?>
+                    <?php echo html_seguro($q['enunciado']); ?>
                 </div>
 
                 <div class="row g-2">
@@ -205,7 +206,7 @@ $desempenho = $total > 0 ? round(($acertos / $total) * 100) : 0;
                                     style="width: 25px;">
                                     <?php echo chr(65 + $j); ?>
                                 </span>
-                                <div class="<?php echo $textClass; ?> flex-grow-1"><?php echo $opt['resposta']; ?></div>
+                                <div class="<?php echo $textClass; ?> flex-grow-1"><?php echo html_seguro($opt['resposta']); ?></div>
                                 <?php echo $icon; ?>
                                 <?php if ($isEscolhida): ?>
                                     <span class="ms-2 badge border border-primary text-primary small">Resposta do Aluno</span>

@@ -19,6 +19,16 @@ $id = $_POST[$primaryKey] ?? null;
 $data = $_POST;
 unset($data[$primaryKey]);
 
+// Campos de editor HTML: grava só o HTML permitido (sem scripts, eventos ou URLs perigosas)
+if (!empty($_HTML_FIELDS)) {
+    require_once __DIR__ . '/../../helpers/html_seguro.php';
+    foreach ((array) $_HTML_FIELDS as $campo) {
+        if (isset($data[$campo]) && is_string($data[$campo])) {
+            $data[$campo] = html_seguro($data[$campo]);
+        }
+    }
+}
+
 try {
     $success = $engine->save($data, $id);
     if ($success) {
