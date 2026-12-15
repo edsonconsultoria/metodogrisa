@@ -59,9 +59,10 @@ class BuscaGlobalService
     }
 
     /**
+     * @param string|null $soTabela limita a busca a uma tabela (tela "ver mais")
      * @return array<int, array{tabela: string, rotulo: string, total: int, itens: array}>
      */
-    public function buscar(string $termo, int $porTabela = 15): array
+    public function buscar(string $termo, int $porTabela = 5, ?string $soTabela = null, int $offset = 0): array
     {
         $termo = trim($termo);
         if (mb_strlen($termo) < 2) {
@@ -71,7 +72,12 @@ class BuscaGlobalService
         $numero = ctype_digit($termo) ? (int) $termo : null;
         $grupos = [];
 
-        foreach ($this->tabelasPesquisaveis() as $tabela => $meta) {
+        $tabelas = $this->tabelasPesquisaveis();
+        if ($soTabela !== null) {
+            $tabelas = isset($tabelas[$soTabela]) ? [$soTabela => $tabelas[$soTabela]] : [];
+        }
+        $offset = max(0, $offset);
+        foreach ($tabelas as $tabela => $meta) {
             $conds = [];
             $params = [];
             foreach ($meta['colunas'] as $c) {
@@ -85,18 +91,18 @@ class BuscaGlobalService
             $where = implode(' OR ', $conds);
             $cols = '`' . $meta['pk'] . '`, `' . implode('`, `', $meta['colunas']) . '`';
             try {
-                $st = $this->pdo->prepare("SELECT $cols FROM `$tabela` WHERE $where ORDER BY `{$meta['pk']}` DESC LIMIT " . ($porTabela + 1));
+                $st = $this->pdo->prepare("SELECT $cols FROM `$tabela` WHERE $where ORDER BY `{$meta['pk']}` DESC LIMIT " . ($porTabela + 1) . ' OFFSET ' . $offset);
                 $st->execute($params);
                 $linhas = $st->fetchAll(PDO::FETCH_ASSOC);
             } catch (Throwable $e) {
                 error_log("[busca global] $tabela: " . $e->getMessage());
                 continue;
             }
-            if (!$linhas) {
+            if (!$linhas && $offset === 0) {
                 continue;
             }
-            $total = count($linhas);
-            if ($total > $porTabela) {
+            $total = $offset + count($linhas);
+            if (count($linhas) > $porTabela || $offset > 0) {
                 $st = $this->pdo->prepare("SELECT COUNT(*) FROM `$tabela` WHERE $where");
                 $st->execute($params);
                 $total = (int) $st->fetchColumn();
