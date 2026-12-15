@@ -16,7 +16,7 @@ $stmt->execute([$mes,$ano]); $categorias=$stmt->fetchAll(); $baseHref=BASE_URL.'
   <div class="col-12 col-sm-6 col-xl"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small"><i class="bi bi-<?php echo $card[3];?> me-1"></i><?php echo $card[0];?></div><div class="fs-4 fw-bold text-<?php echo $card[2];?> mt-2">R$ <?php echo number_format((float)$card[1],2,',','.');?></div></div></div></div>
  <?php endforeach;?></div>
  <div class="row g-3 mb-4">
- <?php foreach([['fin_contas','Contas','bank'],['fin_categorias','Categorias','tags'],['fin_lancamentos_caixa','Lançamentos de caixa','cash-stack']] as $item):?>
+ <?php foreach([['fin_contas','Contas','bank'],['fin_categorias','Categorias','tags'],['fin_lancamentos_caixa','Lançamentos de caixa','cash-stack'],['notas_fiscais','Notas fiscais (NFS-e)','receipt-cutoff']] as $item):?>
   <div class="col-12 col-md-6 col-xl"><a href="<?php echo $baseHref;?>?m=<?php echo $item[0];?>&a=list" class="card border-0 shadow-sm h-100 text-decoration-none"><div class="card-body d-flex align-items-center gap-3"><i class="bi bi-<?php echo $item[2];?> fs-3 text-primary"></i><span class="fw-semibold text-dark"><?php echo $item[1];?></span></div></a></div>
  <?php endforeach;?></div>
  <div class="row g-4"><div class="col-12 col-xl-8"><div class="card border-0 shadow-sm"><div class="card-header bg-white border-0 pt-3 d-flex justify-content-between"><h5 class="fw-bold">Lançamentos recentes</h5><a href="<?php echo $baseHref;?>?m=fin_lancamentos_caixa&a=list">Ver todos</a></div><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Data</th><th>Descrição</th><th>Conta</th><th>Categoria</th><th class="text-end">Valor</th></tr></thead><tbody>

@@ -58,13 +58,14 @@ function sidebar_group_open(array $modules): string
       </div>
 
       <?php if (current_user_is_at_least_admin()): ?>
-        <details class="sidebar-menu-group"<?php echo sidebar_group_open(['financeiro', 'fin_contas', 'fin_categorias', 'fin_lancamentos_caixa']); ?>>
+        <details class="sidebar-menu-group"<?php echo sidebar_group_open(['financeiro', 'fin_contas', 'fin_categorias', 'fin_lancamentos_caixa', 'notas_fiscais']); ?>>
           <summary><i class="bi bi-wallet2"></i><span>Financeiro</span></summary>
           <div class="sidebar-menu-items">
             <a class="submenu-link<?php echo sidebar_item_active('financeiro', 'dashboard'); ?>" href="<?php echo $baseUrl; ?>index.php?m=financeiro&a=dashboard"><i class="bi bi-grid"></i><span>Dashboard</span></a>
             <a class="submenu-link<?php echo sidebar_item_active('fin_contas'); ?>" href="<?php echo $baseUrl; ?>index.php?m=fin_contas&a=list"><i class="bi bi-bank"></i><span>Contas bancárias e caixas</span></a>
             <a class="submenu-link<?php echo sidebar_item_active('fin_categorias'); ?>" href="<?php echo $baseUrl; ?>index.php?m=fin_categorias&a=list"><i class="bi bi-tags"></i><span>Categorias</span></a>
             <a class="submenu-link<?php echo sidebar_item_active('fin_lancamentos_caixa'); ?>" href="<?php echo $baseUrl; ?>index.php?m=fin_lancamentos_caixa&a=list"><i class="bi bi-cash-stack"></i><span>Lançamentos de caixa</span></a>
+            <a class="submenu-link<?php echo sidebar_item_active('notas_fiscais'); ?>" href="<?php echo $baseUrl; ?>index.php?m=notas_fiscais&a=list"><i class="bi bi-receipt-cutoff"></i><span>Notas fiscais (NFS-e)</span></a>
             <a class="submenu-link<?php echo sidebar_item_active('financeiro', 'relatorios'); ?>" href="<?php echo $baseUrl; ?>index.php?m=financeiro&a=relatorios"><i class="bi bi-bar-chart"></i><span>Relatórios</span></a>
           </div>
         </details>

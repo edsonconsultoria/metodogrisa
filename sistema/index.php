@@ -33,6 +33,7 @@ $routes = [
     'pessoas_backup' => ['list', 'form', 'save', 'delete', 'view', 'check'],
     'balanco' => ['list'],
     'financeiro' => ['dashboard', 'relatorios'],
+    'notas_fiscais' => ['list', 'form', 'save', 'view', 'config', 'nf_config_save', 'nf_certificado', 'nf_danfse', 'nf_xml', 'nf_reconsultar', 'nf_cancelar', 'nf_importar', 'nf_producao', 'nf_limpar', 'nf_pessoas'],
     'parametros' => ['list', 'form', 'form_copy', 'save', 'delete', 'copy'],
     'log' => ['list', 'view'],
     'backup' => ['index', 'gerar', 'baixar', 'delete'],
@@ -101,6 +102,7 @@ if (isset($routes[$module]) && in_array($action, $routes[$module], true)) {
     $isAdminOnly = in_array($module, [
         'pessoas',
         'financeiro',
+        'notas_fiscais',
         'interessados',
         'mailling',
         'mailling_envios',
@@ -221,7 +223,7 @@ if (isset($routes[$module]) && in_array($action, $routes[$module], true)) {
 $layout = $_GET['layout'] ?? 'standard';
 
 // Ações de controle (POST/DELETE) devem rodar antes de enviar HTML/headers
-$controllerActions = ['save', 'delete', 'copy', 'history', 'relatorio_pdf', 'relatorio_notas_pdf', 'relatorio_completo_pdf', 'recibo_pdf', 'process', 'inicio_termino_action', 'complete', 'check', 'visit', 'reschedule', 'import', 'ajax_search', 'ajax_save', 'ajax_link', 'ajax_bulk_link', 'ajax_link_all_disciplinas', 'ajax_search_pessoas', 'ajax_view', 'ajax_alunos', 'test_ports', 'batch_action', 'ajax_toggle', 'ajax_upload', 'ajax_send_docs', 'generate_lessons', 'bulk', 'send_password', 'whatsapp_login', 'baixar_lote', 'cronograma_save', 'send_access', 'gerar', 'baixar'];
+$controllerActions = ['save', 'delete', 'copy', 'history', 'relatorio_pdf', 'relatorio_notas_pdf', 'relatorio_completo_pdf', 'recibo_pdf', 'process', 'inicio_termino_action', 'complete', 'check', 'visit', 'reschedule', 'import', 'ajax_search', 'ajax_save', 'ajax_link', 'ajax_bulk_link', 'ajax_link_all_disciplinas', 'ajax_search_pessoas', 'ajax_view', 'ajax_alunos', 'test_ports', 'batch_action', 'ajax_toggle', 'ajax_upload', 'ajax_send_docs', 'generate_lessons', 'bulk', 'send_password', 'whatsapp_login', 'baixar_lote', 'cronograma_save', 'send_access', 'gerar', 'baixar', 'nf_config_save', 'nf_certificado', 'nf_danfse', 'nf_xml', 'nf_reconsultar', 'nf_cancelar', 'nf_importar', 'nf_producao', 'nf_limpar', 'nf_pessoas'];
 
 if ($contentFile && in_array($action, $controllerActions, true)) {
     if (file_exists($contentFile)) {
