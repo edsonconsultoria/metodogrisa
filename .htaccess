@@ -1,12 +1,22 @@
+# Sistema Método Grisa (raiz do domínio)
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+
+# Nunca servir arquivos sensíveis nem pastas internas
+<FilesMatch "^(\.|error_log|composer\.(json|lock)|.*\.(env|log|sql|md|txt|bak))">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
-    # URLs antigas do portal do aluno (/aluno/...) redirecionam para a raiz
-    RewriteRule ^aluno(/.*)?$ $1 [R=301,L]
-    # Subsistemas e pastas servidas diretamente (cada um trata o próprio 404)
-    RewriteRule ^(sistema|metodogrisa|uploads|files|\.well-known)(/|$) - [L]
-    # Arquivos estáticos públicos (imagens, favicon, robots)
-    RewriteRule ^(img/.+|favicon\.ico|robots\.txt)$ public/$1 [L]
-    # Todo o resto passa pelo Laravel (nunca expõe .env, vendor, storage, backup etc.)
-    RewriteRule ^(?!public/) index.php [L]
+
+    # Endereços antigos: o sistema ficava em /sistema/ (favoritos, mensagens e e-mails já enviados)
+    RewriteRule ^sistema/?(.*)$ /$1 [R=301,L]
+
+    # Portal do aluno antigo (Laravel, desativado em 15/12/2026): leva ao login do sistema
+    RewriteRule ^(entrar|aluno|aulas|provas|documentos|perfil|esqueci-a-senha|redefinir-senha)(/.*)?$ /login.php [R=301,L]
+
+    # Pastas internas nunca acessíveis pela web
+    RewriteRule ^(app|vendor|logs|storage|scratch|tmp|sql)(/|$) - [F,L]
 </IfModule>

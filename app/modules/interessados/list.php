@@ -11,6 +11,7 @@ if (!current_user_is_at_least_admin()) {
 require_once __DIR__ . '/../../core/CrudEngine.php';
 require_once __DIR__ . '/../../helpers/texto.php';
 require_once __DIR__ . '/../../helpers/bulk_actions.php';
+require_once __DIR__ . '/../../helpers/pagination.php';
 
 $tableName = '101_interessados';
 $engine = new CrudEngine($pdo, $tableName);
