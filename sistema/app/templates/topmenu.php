@@ -152,7 +152,7 @@ function sidebar_group_open(array $modules): string
   </div>
 
   <!-- User Section (Fixed at bottom) -->
-  <div class="sidebar-user">
+  <div class="sidebar-user d-lg-none">
     <div class="sidebar-user-name text-white"><?php echo htmlspecialchars($nome_usuario_logado); ?></div>
     <div class="sidebar-user-role mb-3"><span
         class="badge bg-secondary"><?php echo htmlspecialchars($perfil_usuario); ?></span></div>
