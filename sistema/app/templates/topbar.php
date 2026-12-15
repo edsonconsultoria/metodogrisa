@@ -11,6 +11,14 @@ $tbSuporte = $linkAcessoiControle ?? null;
 $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <header id="topbar" class="topbar d-none d-lg-flex">
+  <?php if (function_exists('current_user_is_at_least_admin') && current_user_is_at_least_admin()): ?>
+    <form class="topbar-global" method="get" action="<?php echo $tbBase; ?>index.php" role="search">
+      <input type="hidden" name="m" value="busca"><input type="hidden" name="a" value="list">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="<?php echo ($_GET['m'] ?? '') === 'busca' ? $e($_GET['q'] ?? '') : ''; ?>" placeholder="Buscar em todo o sistema…" aria-label="Buscar em todo o sistema" minlength="2" required>
+    </form>
+  <?php endif; ?>
+
   <div class="topbar-right">
     <a class="topbar-icon" href="<?php echo $tbBase; ?>index.php?m=manual&a=list" title="Manual"><i class="bi bi-book"></i></a>
     <?php if ($tbSuporte): ?>
@@ -64,6 +72,14 @@ $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
   .topbar-search .select2-container .select2-selection__placeholder { color: rgba(255, 255, 255, .6) !important; }
   .topbar-search .select2-container .select2-selection__arrow { height: 40px !important; }
   .topbar-search .select2-container .select2-selection__arrow b { border-color: rgba(255, 255, 255, .7) transparent transparent transparent !important; }
+  .topbar-global { position: relative; width: 360px; max-width: 40vw; }
+  .topbar-global i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, .6); pointer-events: none; }
+  .topbar-global input {
+    width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius: 12px; color: #fff;
+    border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .08); outline: none;
+  }
+  .topbar-global input::placeholder { color: rgba(255, 255, 255, .6); }
+  .topbar-global input:focus { border-color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); }
   .topbar-icon {
     color: rgba(255, 255, 255, .8); text-decoration: none; border-radius: 10px;
     padding: .45rem .75rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .92rem;
