@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/../../core/CrudEngine.php';
 require_once __DIR__ . '/../../helpers/pagination.php';
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 
 $tableName = $_TABLE ?? $_GET['m'] ?? '';
 if (!$tableName) {
@@ -263,10 +264,15 @@ $formatPtBrDate = function ($date) {
                                         }
                                     }
 
+                                    // Campos de editor HTML: mostra o texto formatado (HTML limpo), com altura limitada
+                                    if (!empty($_HTML_FIELDS) && in_array($col, (array) $_HTML_FIELDS, true) && !isset($row[$col . '_label'])) {
+                                        echo '<td><div class="html-celula">' . html_seguro((string) $val) . '</div></td>';
+                                        continue;
+                                    }
                                     if ($info['type'] === 'textarea') {
                                         $val = strip_tags((string) $val);
-                                        if (strlen($val) > 50) {
-                                            $val = substr($val, 0, 47) . '...';
+                                        if (mb_strlen($val) > 50) {
+                                            $val = mb_substr($val, 0, 47) . '...';
                                         }
                                     }
                                     ?>

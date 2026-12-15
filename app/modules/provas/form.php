@@ -1,5 +1,6 @@
 <?php
 // app/modules/provas/form.php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 
 $_TABLE = '104_provas';
 $_LOOKUPS = [
@@ -76,7 +77,7 @@ if ($id > 0):
                                     <option value="">Selecione...</option>
                                     <?php foreach ($disponiveis as $dq): ?>
                                         <option value="<?php echo $dq['id']; ?>">
-                                            [ID: <?php echo $dq['id']; ?>] <?php echo substr(strip_tags($dq['enunciado']), 0, 150); ?>...
+                                            [ID: <?php echo (int) $dq['id']; ?>] <?php echo htmlspecialchars(mb_substr(trim(html_entity_decode(strip_tags((string) $dq['enunciado']), ENT_QUOTES, 'UTF-8')), 0, 150), ENT_QUOTES, 'UTF-8'); ?>...
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -112,8 +113,8 @@ if ($id > 0):
                                 <tr>
                                     <td class="fw-bold"><?php echo $count++; ?>º</td>
                                     <td>
-                                        <div class="text-truncate" style="max-width: 600px;">
-                                            <?php echo strip_tags($q['enunciado']); ?>
+                                        <div class="html-celula">
+                                            <?php echo html_seguro($q['enunciado']); ?>
                                         </div>
                                     </td>
                                     <td>

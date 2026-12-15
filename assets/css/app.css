@@ -827,3 +827,12 @@ body {
   border-bottom-color: var(--primary) !important;
   background-color: transparent !important;
 }
+
+/* Texto HTML (editor) exibido em listas: formatado, com altura limitada */
+.html-celula { max-width: 640px; max-height: 7.5em; overflow: hidden; position: relative; line-height: 1.45; }
+.html-celula > :last-child { margin-bottom: 0; }
+.html-celula p, .html-celula ul, .html-celula ol, .html-celula blockquote, .html-celula table { margin-bottom: .25rem; }
+.html-celula h1, .html-celula h2, .html-celula h3, .html-celula h4, .html-celula h5, .html-celula h6 { font-size: 1rem; margin-bottom: .25rem; }
+.html-celula ul, .html-celula ol { padding-left: 1.2rem; }
+.html-celula img { max-height: 70px; max-width: 100%; }
+.html-celula::after { content: ""; position: absolute; left: 0; right: 0; top: 5.5em; height: 2em; background: linear-gradient(transparent, var(--bs-body-bg, #fff)); pointer-events: none; }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../helpers/html_seguro.php';
 $_TABLE = '104_questoes';
 $_STATIC_OPTIONS = [
     'tipo' => [
@@ -50,8 +51,8 @@ if ($id > 0):
                                 <tr>
                                     <td><?php echo $op['id']; ?></td>
                                     <td>
-                                        <div class="text-truncate" style="max-width: 500px;">
-                                            <?php echo strip_tags($op['resposta']); ?>
+                                        <div class="html-celula">
+                                            <?php echo html_seguro($op['resposta']); ?>
                                         </div>
                                     </td>
                                     <td class="text-center">
