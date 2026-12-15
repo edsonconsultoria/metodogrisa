@@ -115,6 +115,11 @@ class NfseService
             KEY `nf_notas_pedido_id_index` (`pedido_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+        // Último NSU lido do ADN: a importação continua de onde parou
+        if (!columnExists('nf_config', 'ultimo_nsu')) {
+            $this->pdo->exec('ALTER TABLE nf_config ADD COLUMN ultimo_nsu bigint unsigned NOT NULL DEFAULT 0');
+        }
+
         if (!(int) $this->pdo->query('SELECT COUNT(*) FROM nf_config')->fetchColumn()) {
             // Dados do prestador conforme a NFS-e nº 49 (02/10/2026).
             $this->pdo->prepare("INSERT INTO nf_config (cnpj, razao_social, inscricao_municipal, cep, logradouro, numero, bairro, fone, email, p_trib_fed, p_trib_mun, created_at, updated_at)
@@ -462,17 +467,29 @@ class NfseService
 
     // ------------------------------------------------------------------ importação do portal nacional
 
-    /** Importa do ADN as NFS-e já emitidas (e marca as canceladas), cadastrando em 101_pessoas os tomadores novos. */
-    public function importar(int $ambiente, ?int $userId): array
+    /**
+     * Importa do ADN as NFS-e já emitidas (e marca as canceladas), cadastrando em 101_pessoas os tomadores novos.
+     * Continua do último NSU gravado; se a conexão cair no meio, o que já veio fica salvo e "erro" explica o motivo.
+     */
+    public function importar(int $ambiente, ?int $userId, bool $doInicio = false): array
     {
         $cfg = $this->config();
         $cli = new NfseClient($this->certificado($cfg), $ambiente);
-        $res = ['notas' => 0, 'atualizadas' => 0, 'canceladas' => 0, 'pessoas' => 0];
-        $nsu = 0;
+        $res = ['notas' => 0, 'atualizadas' => 0, 'canceladas' => 0, 'pessoas' => 0, 'paginas' => 0, 'erro' => null];
+        $nsu = $doInicio ? 0 : (int) ($cfg['ultimo_nsu'] ?? 0);
+        $salvarNsu = $this->pdo->prepare('UPDATE nf_config SET ultimo_nsu = ? WHERE id = ?');
         for ($pag = 0; $pag < 500; $pag++) {
-            $r = $cli->distribuicao($nsu, $cfg['cnpj']);
-            if (!$r['ok']) {
-                throw new RuntimeException('O ADN recusou a consulta: ' . implode(' | ', $r['mensagens']));
+            try {
+                $r = $cli->distribuicao($nsu, $cfg['cnpj']);
+                if (!$r['ok']) {
+                    throw new RuntimeException('O ADN recusou a consulta: ' . implode(' | ', $r['mensagens']));
+                }
+            } catch (Throwable $e) {
+                if ($res['paginas'] === 0) {
+                    throw $e;
+                }
+                $res['erro'] = $e->getMessage();
+                break;
             }
             if (!$r['docs']) {
                 break;
@@ -489,9 +506,12 @@ class NfseService
                     $this->importarNota($d['xml'], $d['chave'], $ambiente, $cfg, $userId, $res);
                 }
             }
+            $res['paginas']++;
+            $salvarNsu->execute([$nsu, (int) $cfg['id']]);
             if ($nsu === $antes) {
                 break;
             }
+            usleep(400000); // pausa curta entre páginas para não ser barrado pela Receita
         }
 
         return $res;

@@ -10,9 +10,9 @@ if (!current_user_is_at_least_admin()) {
 }
 
 $nfs = new NfseService($pdo);
-if (empty($_SESSION['nf_instalado'])) {
+if (empty($_SESSION['nf_instalado_v2'])) {
     $nfs->instalar();
-    $_SESSION['nf_instalado'] = true;
+    $_SESSION['nf_instalado_v2'] = true;
 }
 
 $nfUserId = (int) ($_SESSION['user']['id'] ?? 0) ?: null;

@@ -40,6 +40,7 @@ $certOk = $nfs->certificadoLegivel($cfg);
       <div class="col-md-4"><label class="form-label">Senha</label><input type="password" name="senha" required autocomplete="off" class="form-control"></div>
       <div class="col-md-3"><button class="btn btn-dark w-100"><i class="bi bi-upload me-1"></i>Enviar certificado</button></div>
     </form>
+    <a href="<?php echo nf_url('nf_diagnostico'); ?>" target="_blank" class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-activity me-1"></i>Testar conexão com a Receita</a>
     <p class="small text-muted mt-2 mb-0">O arquivo e a senha ficam criptografados no banco (AES-256) e só são usados para assinar e autenticar na API nacional.</p>
   </div></div>
 

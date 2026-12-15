@@ -88,39 +88,96 @@ class NfseClient
         return $xml === false ? null : $xml;
     }
 
+    /** Erros de rede passageiros (conexão recusada/derrubada, timeout, resposta vazia) que valem nova tentativa. */
+    private const ERROS_TRANSITORIOS = [6, 7, 28, 35, 52, 55, 56];
+
+    /** Arquivos PEM temporários e conexão cURL reaproveitados durante a vida do cliente (ex.: várias páginas da importação). */
+    private ?string $arqCert = null;
+    private ?string $arqChave = null;
+    private $ch = null;
+
+    public function __destruct()
+    {
+        if ($this->ch) {
+            curl_close($this->ch);
+        }
+        foreach ([$this->arqCert, $this->arqChave] as $a) {
+            if ($a) {
+                @unlink($a);
+            }
+        }
+    }
+
+    private function prepararArquivos(): void
+    {
+        if ($this->arqCert) {
+            return;
+        }
+        $this->arqCert = tempnam(sys_get_temp_dir(), 'nfc');
+        $this->arqChave = tempnam(sys_get_temp_dir(), 'nfk');
+        chmod($this->arqCert, 0600);
+        chmod($this->arqChave, 0600);
+        file_put_contents($this->arqCert, trim($this->cert->cert . "\n" . $this->cert->cadeia) . "\n");
+        file_put_contents($this->arqChave, $this->cert->chave);
+    }
+
     /** @return array{status: int, body: string} */
     private function enviar(string $metodo, string $url, ?array $json = null, string $accept = 'application/json'): array
     {
-        return $this->cert->comArquivos(function (string $c, string $k) use ($metodo, $url, $json, $accept) {
-            $ch = curl_init($url);
+        $this->prepararArquivos();
+        $ultimoErro = '';
+        for ($tentativa = 1; $tentativa <= 4; $tentativa++) {
+            if (!$this->ch) {
+                $this->ch = curl_init();
+            }
             $headers = ['Accept: ' . $accept];
             $opts = [
+                CURLOPT_URL => $url,
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_SSLCERT => $c,
-                CURLOPT_SSLKEY => $k,
+                CURLOPT_SSLCERT => $this->arqCert,
+                CURLOPT_SSLKEY => $this->arqChave,
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_SSL_VERIFYHOST => 2,
+                // O Sefin derruba o handshake em TLS 1.3 com certificado de cliente; TLS 1.2 funciona nos dois serviços
+                CURLOPT_SSLVERSION => CURL_SSLVERSION_TLSv1_2 | (defined('CURL_SSLVERSION_MAX_TLSv1_2') ? CURL_SSLVERSION_MAX_TLSv1_2 : 0),
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_TIMEOUT => NfseService::TIMEOUT,
                 CURLOPT_CONNECTTIMEOUT => 15,
                 CURLOPT_CUSTOMREQUEST => $metodo,
+                CURLOPT_HTTPGET => $json === null,
             ];
             if ($json !== null) {
                 $opts[CURLOPT_POSTFIELDS] = json_encode($json);
                 $headers[] = 'Content-Type: application/json';
             }
             $opts[CURLOPT_HTTPHEADER] = $headers;
-            curl_setopt_array($ch, $opts);
-            $body = curl_exec($ch);
-            if ($body === false) {
-                $erro = curl_error($ch);
-                curl_close($ch);
-                throw new RuntimeException('Falha de comunicação: ' . $erro);
+            curl_setopt_array($this->ch, $opts);
+            $body = curl_exec($this->ch);
+            $errno = curl_errno($this->ch);
+            $status = (int) curl_getinfo($this->ch, CURLINFO_RESPONSE_CODE);
+
+            $transitorio = $body === false && in_array($errno, self::ERROS_TRANSITORIOS, true);
+            $limite = $body !== false && in_array($status, [429, 502, 503, 504], true);
+            // Emissão (POST) só é repetida se a requisição nem chegou ao servidor (falha de conexão/handshake)
+            $podeRepetir = $metodo === 'GET' || in_array($errno, [6, 7, 35], true);
+            if (($transitorio || $limite) && $podeRepetir && $tentativa < 4) {
+                $ultimoErro = $body === false ? curl_error($this->ch) : 'HTTP ' . $status;
+                curl_close($this->ch);
+                $this->ch = null; // conexão nova na próxima tentativa
+                sleep(2 * $tentativa);
+                continue;
             }
-            $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            curl_close($ch);
+            if ($body === false) {
+                $erro = curl_error($this->ch);
+                curl_close($this->ch);
+                $this->ch = null;
+                throw new RuntimeException('Falha de comunicação com a Receita: ' . $erro . ($ultimoErro ? " (após {$tentativa} tentativas)" : ''));
+            }
 
             return ['status' => $status, 'body' => (string) $body];
-        });
+        }
+
+        throw new RuntimeException('Falha de comunicação com a Receita: ' . $ultimoErro);
     }
 
     private function resultado(array $r): array
