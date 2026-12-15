@@ -248,6 +248,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
       <div id="page-content-wrapper"
         style="flex-grow: 1 !important; min-width: 0 !important; background-color: #f5f6fa !important;">
+        <?php include __DIR__ . '/topbar.php'; ?>
       <?php endif; ?>
 
       <script>
