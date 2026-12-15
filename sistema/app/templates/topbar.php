@@ -8,32 +8,20 @@ $tbPrimeiroNome = $tbPartes[0] ?? 'Usuário';
 $tbIniciais = mb_strtoupper(mb_substr($tbPartes[0] ?? 'U', 0, 1) . (count($tbPartes) > 1 ? mb_substr(end($tbPartes), 0, 1) : ''));
 $tbBase = BASE_URL;
 $tbSuporte = $linkAcessoiControle ?? null;
-$tbIsAdmin = function_exists('current_user_is_at_least_admin') && current_user_is_at_least_admin();
 $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <header id="topbar" class="topbar d-none d-lg-flex">
-  <div class="topbar-search">
-    <select id="topbarModuleSelect" aria-label="Ir para módulo">
-      <option value="">Ir para módulo...</option>
-    </select>
-  </div>
-
-  <nav class="topbar-shortcuts">
-    <a href="<?php echo $tbBase; ?>index.php" title="Visão geral"><i class="bi bi-speedometer2"></i><span>Visão geral</span></a>
-    <?php if ($tbIsAdmin): ?>
-      <a href="<?php echo $tbBase; ?>index.php?m=alunos&a=list" title="Alunos"><i class="bi bi-people"></i><span>Alunos</span></a>
-      <a href="<?php echo $tbBase; ?>index.php?m=turmas&a=list" title="Turmas"><i class="bi bi-collection"></i><span>Turmas</span></a>
-      <a href="<?php echo $tbBase; ?>index.php?m=financeiro&a=dashboard" title="Financeiro"><i class="bi bi-wallet2"></i><span>Financeiro</span></a>
-    <?php else: ?>
-      <a href="<?php echo $tbBase; ?>index.php?m=aulas&a=list" title="Aulas"><i class="bi bi-play-btn"></i><span>Aulas</span></a>
-    <?php endif; ?>
-  </nav>
-
   <div class="topbar-right">
     <a class="topbar-icon" href="<?php echo $tbBase; ?>index.php?m=manual&a=list" title="Manual"><i class="bi bi-book"></i></a>
     <?php if ($tbSuporte): ?>
       <a class="topbar-icon" href="<?php echo $e($tbSuporte); ?>" target="_blank" rel="noopener" title="Suporte"><i class="bi bi-headset"></i></a>
     <?php endif; ?>
+
+    <div class="topbar-search">
+      <select id="topbarModuleSelect" aria-label="Ir para módulo">
+        <option value="">Ir para módulo...</option>
+      </select>
+    </div>
 
     <div class="dropdown">
       <button class="topbar-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -67,7 +55,7 @@ $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     border-bottom: 1px solid rgba(255, 255, 255, .08);
     box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
   }
-  .topbar-search { width: 280px; flex-shrink: 0; }
+  .topbar-search { width: 280px; flex-shrink: 0; margin: 0 .5rem; }
   .topbar-search .select2-container .select2-selection--single {
     height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .15);
     background: rgba(255, 255, 255, .08); display: flex; align-items: center;
@@ -76,13 +64,12 @@ $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
   .topbar-search .select2-container .select2-selection__placeholder { color: rgba(255, 255, 255, .6) !important; }
   .topbar-search .select2-container .select2-selection__arrow { height: 40px !important; }
   .topbar-search .select2-container .select2-selection__arrow b { border-color: rgba(255, 255, 255, .7) transparent transparent transparent !important; }
-  .topbar-shortcuts { display: flex; gap: .25rem; flex-grow: 1; }
-  .topbar-shortcuts a, .topbar-icon {
+  .topbar-icon {
     color: rgba(255, 255, 255, .8); text-decoration: none; border-radius: 10px;
     padding: .45rem .75rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .92rem;
     transition: background .15s, color .15s;
   }
-  .topbar-shortcuts a:hover, .topbar-icon:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+  .topbar-icon:hover { background: rgba(255, 255, 255, .1); color: #fff; }
   .topbar-icon { font-size: 1.15rem; padding: .45rem .6rem; }
   .topbar-right { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
   .topbar-user {
@@ -97,7 +84,6 @@ $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     border: 2px solid rgba(255, 255, 255, .25);
   }
   .topbar-dropdown { min-width: 230px; border-radius: 12px; }
-  @media (max-width: 1199.98px) { .topbar-shortcuts a span { display: none; } }
 </style>
 
 <script>
