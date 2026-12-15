@@ -13,6 +13,15 @@ $cep = fn ($v) => $v ? preg_replace('/^(\d{2})(\d{3})(\d{3})$/', '$1.$2-$3', (st
 $dh = $n['dh_emissao'] ? date('d/m/Y H:i:s', strtotime($n['dh_emissao'])) : '-';
 $simples = [1 => 'Não Optante', 2 => 'Optante - Microempreendedor Individual (MEI)', 3 => 'Optante - Microempresa ou Empresa de Pequeno Porte (ME/EPP)'][(int) $cfg['op_simp_nac']] ?? '-';
 $consulta = NfseService::AMBIENTES[(int) $n['ambiente']]['consulta'] ?? '';
+$qr = null;
+if (!empty($n['chave_acesso']) && $consulta !== '') {
+    try {
+        require_once dirname(__DIR__, 2) . '/core/services/fiscal/QrCode.php';
+        $qr = (new NfQrCode($consulta . '?tpc=1&chave=' . $n['chave_acesso']))->dataUri(5, 2);
+    } catch (Throwable) {
+        $qr = null;
+    }
+}
 ?>
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
   @page { margin: 24px 28px; } body { font-family: DejaVu Sans, sans-serif; font-size: 8px; color: #000; }
@@ -26,7 +35,7 @@ $consulta = NfseService::AMBIENTES[(int) $n['ambiente']]['consulta'] ?? '';
   <td style="width:26%" class="c">Município: <?php echo $e($cfg['municipio'] . ' - ' . $cfg['uf']); ?><br><small>Ambiente Gerador: 2<br>Tipo de Ambiente: <?php echo (int) $n['ambiente']; ?><?php echo (int) $n['ambiente'] === 2 ? ' — HOMOLOGAÇÃO, sem valor fiscal' : ''; ?></small></td>
 </tr></table>
 <table class="b" style="border-top:0"><tr><td style="width:75%"><span class="l">CHAVE DE ACESSO DA NFS-e</span><?php echo $d($n['chave_acesso']); ?></td>
-  <td rowspan="4" class="c"><small>A autenticidade desta NFS-e pode ser verificada pela consulta da chave de acesso no portal nacional da NFS-e<br><?php echo $e($consulta); ?></small></td></tr>
+  <td rowspan="4" class="c"><?php if ($qr): ?><img src="<?php echo $qr; ?>" style="width:90px;height:90px"><br><?php endif; ?><small>A autenticidade desta NFS-e pode ser verificada pela leitura deste código QR ou pela consulta da chave de acesso no portal nacional da NFS-e</small></td></tr>
   <tr><td><table><tr><td style="width:33%"><span class="l">NÚMERO DA NFS-e</span><?php echo $d($n['numero_nfse']); ?></td><td style="width:33%"><span class="l">COMPETÊNCIA DA NFS-e</span><?php echo date('d/m/Y', strtotime($n['competencia'])); ?></td><td><span class="l">DATA E HORA DA EMISSÃO DA NFS-e</span><?php echo $dh; ?></td></tr></table></td></tr>
   <tr><td><table><tr><td style="width:33%"><span class="l">NÚMERO DA DPS</span><?php echo $e($n['n_dps']); ?></td><td style="width:33%"><span class="l">SÉRIE DA DPS</span><?php echo (int) $n['serie']; ?></td><td><span class="l">DATA E HORA DA EMISSÃO DA DPS</span><?php echo $n['created_at'] ? date('d/m/Y H:i:s', strtotime($n['created_at'])) : '-'; ?></td></tr></table></td></tr>
   <tr><td><table><tr><td style="width:33%"><span class="l">EMITENTE DA NFS-e</span>Prestador</td><td style="width:33%"><span class="l">SITUAÇÃO DA NFS-e</span><?php echo $n['status'] === 'cancelada' ? 'NFS-e Cancelada' : 'NFS-e Gerada'; ?></td><td><span class="l">FINALIDADE</span>-</td></tr></table></td></tr></table>
