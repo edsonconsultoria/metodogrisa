@@ -595,7 +595,8 @@ if ($turmaViewId > 0) {
                                                                             data-prof2="<?php echo htmlspecialchars($aula['prof2_apelido'] ?? ''); ?>"
                                                                             data-turma="<?php echo htmlspecialchars($turmaViewInfo['nome'] ?? ''); ?>"
                                                                             data-etapa="<?php echo htmlspecialchars($etNome ?? ''); ?>"
-                                                                            data-etapa-id="<?php echo htmlspecialchars($aula['etapa'] ?? ''); ?>">
+                                                                            data-etapa-id="<?php echo htmlspecialchars($aula['etapa'] ?? ''); ?>"
+                                                                            data-arquivos-raw="<?php echo htmlspecialchars(json_encode($arquivosArr, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>">
                                                                         <i class="bi bi-pencil-square"></i>
                                                                     </button>
                                                                     <?php if (!$temVideo): ?>
@@ -1290,14 +1291,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 item.innerHTML = `
                     <div class="drag-handle me-2" style="cursor: move;"><i class="bi bi-grip-vertical text-muted"></i></div>
-                    <div class="flex-grow-1 text-truncate" title="${f.name}">
+                    <div class="flex-grow-1 text-truncate">
                         <i class="bi bi-file-earmark me-1 text-primary"></i>
-                        <span class="small fw-semibold">${f.name}</span>
+                        <span class="small fw-semibold file-item-name"></span>
                     </div>
                     <button type="button" class="btn btn-link text-danger btn-sm p-0 ms-2" onclick="removeFile(this)">
                         <i class="bi bi-x-circle"></i>
                     </button>
                 `;
+                item.querySelector('.flex-grow-1').title = f.name;
+                item.querySelector('.file-item-name').textContent = f.name;
                 listEl.appendChild(item);
             });
             updateArquivosState();
@@ -1316,18 +1319,56 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 dropZone.style.borderColor = '#cbd5e0';
                 dropZone.style.backgroundColor = '#ffffff';
-                fileInput.files = e.dataTransfer.files;
-                updateNewFilesPreview();
+                addNewFiles(e.dataTransfer.files);
             });
-            fileInput.addEventListener('change', updateNewFilesPreview);
+            fileInput.addEventListener('change', () => addNewFiles(fileInput.files));
         }
+
+        // Arquivos novos acumulados entre várias seleções/arrastes
+        let pendingFiles = [];
+
+        function syncFileInput() {
+            const dt = new DataTransfer();
+            pendingFiles.forEach(f => dt.items.add(f));
+            fileInput.files = dt.files;
+        }
+
+        function addNewFiles(fileList) {
+            Array.from(fileList || []).forEach(f => {
+                const dup = pendingFiles.some(p => p.name === f.name && p.size === f.size && p.lastModified === f.lastModified);
+                if (!dup) pendingFiles.push(f);
+            });
+            syncFileInput();
+            updateNewFilesPreview();
+        }
+
+        window.resetNewFiles = function () {
+            pendingFiles = [];
+            if (fileInput) syncFileInput();
+            if (preview) preview.innerHTML = '';
+        };
 
         function updateNewFilesPreview() {
             preview.innerHTML = '';
-            Array.from(fileInput.files).forEach(f => {
+            pendingFiles.forEach((f, idx) => {
                 const badge = document.createElement('span');
                 badge.className = 'badge bg-primary d-flex align-items-center gap-1 p-2';
-                badge.innerHTML = `<i class="bi bi-file-earmark-plus"></i> ${f.name} <i class="bi bi-check-circle-fill ms-1"></i>`;
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-file-earmark-plus';
+                const label = document.createElement('span');
+                label.textContent = f.name;
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'btn btn-link text-white p-0 ms-1';
+                rm.title = 'Remover';
+                rm.innerHTML = '<i class="bi bi-x-circle-fill"></i>';
+                rm.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    pendingFiles.splice(idx, 1);
+                    syncFileInput();
+                    updateNewFilesPreview();
+                });
+                badge.append(icon, label, rm);
                 preview.appendChild(badge);
             });
         }
@@ -1367,8 +1408,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('edit-redirect-etapa-id').value = d.etapaId || '';
 
                 renderArquivos(d.arquivosRaw);
-                if (preview) preview.innerHTML = '';
-                if (fileInput) fileInput.value = '';
+                window.resetNewFiles();
 
                 // Sugestão de nome de arquivo (apenas ADMIN/SUPERADMIN)
                 const hintEl = document.getElementById('edit-sugestao-filename');
