@@ -1,5 +1,5 @@
 import json, os, sys, threading, queue
-from ftplib import FTP, error_perm
+from ftplib import FTP_TLS, error_perm  # FTPS: a Hostinger recusa FTP sem criptografia desde 06/01/2027
 cfg = json.load(open(sys.argv[1]))
 SRC = sys.argv[2]; REMOTE = sys.argv[3] if len(sys.argv) > 3 else '/public_html'
 files = []
@@ -11,7 +11,7 @@ files.sort(key=lambda p: (p == '.htaccess', p == 'index.php'))  # htaccess/index
 q = queue.Queue(); [q.put(f) for f in files]
 fails = []; done = [0]; lock = threading.Lock(); made = set()
 def conn():
-    ftp = FTP(); ftp.connect(cfg['host'], int(cfg['port']), timeout=60); ftp.login(cfg['username'], cfg['password']); ftp.set_pasv(True); return ftp
+    ftp = FTP_TLS(); ftp.connect(cfg['host'], int(cfg['port']), timeout=60); ftp.login(cfg['username'], cfg['password']); ftp.prot_p(); ftp.set_pasv(True); return ftp
 def mk(ftp, path):
     cur = ''
     for part in path.strip('/').split('/'):
